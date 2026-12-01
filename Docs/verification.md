@@ -253,3 +253,98 @@ Compilation de toutes les sources Java et des programmes de vérification réuss
 - Programmes autonomes : `TestFichierAbsent`, `TestFichierInvalide` (en-tête, ligne corrompue et fichier vide) et `TestErreurSauvegarde` : tous réussis.
 - Revue documentaire des PR #30 à #33 : elles sont fusionnées dans `develop` et ont reçu des commentaires de membres de l'équipe. TF-07 a également fait l'objet de la revue visuelle demandée.
 - **Suivi DoD :** TF-14 est indiqué « Terminé » dans le backlog à la demande de l'équipe. Les assertions fonctionnelles sont réussies et la PR #26 est fusionnée; toutefois, cette PR porte sur des données simulées et aucune revue traçable spécifiquement liée à TF-14 n'a pu être confirmée.
+
+---
+
+# Mini-projet 2 — Filet de sécurité et tests de non-régression
+
+## 1. Objectif
+
+## 2. Organisation des fichiers
+
+## 3. Scénarios de non-régression
+
+## 4. Méthode de vérification
+
+## 5. Exécution des tests
+
+## 6. Critères de validation
+
+## 7. Bilan des vérifications
+
+## 8. Conclusion
+
+# Vérification et tests de non-régression — TaskFlow
+
+## 1. Objectif
+
+Le filet de sécurité a pour objectif de vérifier que les refactorings réalisés dans le cadre du mini-projet 2 ne modifient pas le comportement observable de TaskFlow.
+
+La version de référence utilisée est TaskFlow `v1.0.0`, correspondant à la version du mini-projet 1.
+
+## 2. Organisation des fichiers
+
+- `verification/scenarios/` : fichiers contenant les saisies utilisateur.
+- `verification/references/` : sorties de référence générées à partir de TaskFlow v1.0.0.
+- `verification/donnees/` : données initiales nécessaires à certains scénarios.
+- `verification/rejouer.ps1` : script de vérification sous Windows PowerShell.
+- `verification/rejouer.sh` : script de vérification sous Bash, à valider.
+
+## 3. Scénarios de non-régression
+
+| ID | Fonctionnalité testée | Responsable | Résultat attendu |
+|---|---|---|---|
+| S01 | Ajouter une tâche | Membre 1 | Tâche ajoutée correctement |
+| S02 | Afficher les tâches | Membre 1 | Affichage correct de la liste |
+| S03 | Terminer une tâche | Membre 2 | Statut modifié |
+| S04 | Modifier la priorité | Membre 2 | Priorité modifiée |
+| S05 | Gérer une échéance | Membre 3 | Échéance ajoutée et modifiée |
+| S06 | Supprimer une échéance | Membre 3 | Échéance supprimée |
+| S07 | Sauvegarder les tâches | Membre 4 | Fichier TF1 généré |
+| S08 | Recharger les tâches | Membre 4 | Données restaurées et identifiants uniques |
+| S09 | Fichier absent | Membre 5 | Démarrage correct sans fichier |
+| S10 | Saisie invalide | Membre 5 | Erreur correctement gérée |
+
+## 4. Méthode de vérification
+
+Les scénarios sont exécutés dans des environnements indépendants afin d'éviter toute interférence entre les tests.
+
+Les sorties de référence sont obtenues à partir de l'exécution réelle de TaskFlow v1.0.0.
+
+Le script PowerShell compile la version actuelle de l'application, exécute les scénarios disponibles et compare les résultats obtenus aux sorties de référence.
+
+## 5. Exécution des tests
+
+Sous Windows PowerShell :
+
+```powershell
+.\verification\rejouer.ps1
+```
+
+Sous Linux ou Git Bash, après validation du script Bash :
+
+```bash
+bash verification/rejouer.sh
+```
+
+## 6. Critères de validation
+
+- Compilation réussie.
+- Exécution correcte des scénarios.
+- Absence d'erreurs inattendues.
+- Correspondance entre les sorties obtenues et les sorties de référence, selon les règles de comparaison documentées.
+- Conservation du comportement initial de TaskFlow.
+
+## 7. Bilan des vérifications
+
+| Indicateur | Résultat |
+|---|---|
+| Nombre de scénarios prévus | 10 |
+| Tests réussis | À compléter |
+| Tests échoués | À compléter |
+| Tests ignorés | À compléter |
+| Régressions détectées | À compléter |
+
+## 8. Conclusion
+
+Le filet de sécurité constitue la base de vérification des futurs refactorings. Sa validation complète permettra de vérifier que les améliorations apportées à la structure interne du code préservent les fonctionnalités existantes de TaskFlow.
