@@ -121,3 +121,54 @@ Les scénarios de non-régression seront exécutés après le refactoring afin d
 ### Conclusion
 
 L'analyse des fichiers de la couche service a permis d'identifier cinq défauts de conception. Le refactoring R4 a été retenu afin de mieux séparer les responsabilités entre la gestion des tâches et la validation des données, sans modifier le comportement fonctionnel de TaskFlow.
+## Diagnostic du code — Membre 5
+
+### Fichiers analysés
+
+- `src/taskflow/stockage/FormatTaches.java`
+- `src/taskflow/stockage/SauvegardeTaches.java`
+- `src/taskflow/stockage/ChargementTaches.java`
+
+### Objectif de l'analyse
+
+Identifier les défauts de conception présents dans la couche de stockage de TaskFlow afin d'améliorer la lisibilité, la maintenabilité et la réutilisation du code, tout en conservant la compatibilité avec les fichiers de sauvegarde existants.
+
+### Défauts de conception identifiés
+
+| ID | Catégorie | Emplacement | Problème constaté | Solution proposée |
+|---|---|---|---|---|
+| CS-M5-01 | Duplicate Code | `FormatTaches.java` | Répétition de l'encodage Base64 du titre. | Extraction d'une méthode commune. |
+| CS-M5-02 | Magic Number | `FormatTaches.java` | Nombre de champs défini directement dans le code. | Introduction d'une constante. |
+| CS-M5-03 | Magic String | `FormatTaches.java` | Séparateur de champs non centralisé. | Introduction d'une constante. |
+| CS-M5-04 | Poor Naming | `FormatTaches.java` | Nom de variable `date` peu descriptif. | Renommage en `echeance`. |
+| CS-M5-05 | Duplicate Code / Magic String | `SauvegardeTaches.java` et `ChargementTaches.java` | Répétition de l'en-tête du format TF1. | Centralisation dans une constante commune. |
+| CS-M5-06 | Long Method | `SauvegardeTaches.java` | Méthode de sauvegarde regroupant plusieurs opérations. | Extraction de méthodes. |
+| CS-M5-07 | Multiple Responsibilities | `SauvegardeTaches.java` | Regroupement de la préparation des données et de leur écriture. | Séparation des opérations. |
+| CS-M5-08 | Long Method | `ChargementTaches.java` | Méthode de chargement regroupant plusieurs traitements. | Extraction de méthodes spécialisées. |
+| CS-M5-09 | Multiple Responsibilities | `ChargementTaches.java` | Regroupement de la lecture, de la validation et de la reconstruction des tâches. | Séparation des opérations. |
+
+### Refactoring retenu
+
+#### R5 — Remove Duplicate Code
+
+Le refactoring consiste à éliminer les duplications identifiées dans la couche de stockage.
+
+Deux modifications sont prévues :
+
+- Extraire l'encodage Base64 du titre dans une méthode commune `encoderTitre()`.
+- Centraliser l'en-tête du format de sauvegarde dans une constante `ENTETE` définie dans la classe `FormatTaches`.
+
+Ces modifications permettront de réduire la duplication, de faciliter la maintenance et de garantir une utilisation cohérente du format de sauvegarde.
+
+### Vérification de non-régression
+
+Après le refactoring, les dix scénarios de non-régression seront exécutés avec les scripts PowerShell et Bash.
+
+Une attention particulière sera accordée aux scénarios S07, S08 et S09, qui concernent la sauvegarde, le rechargement des tâches et l'absence du fichier de sauvegarde.
+
+Le format TF1, les données enregistrées, les règles de validation et les messages d'erreur devront rester inchangés.
+
+### Conclusion
+
+L'analyse de la couche de stockage a permis d'identifier neuf points d'amélioration. Le refactoring R5 a été retenu afin d'éliminer les duplications du code sans modifier le comportement observable de TaskFlow ni compromettre la compatibilité des anciennes sauvegardes.
+
