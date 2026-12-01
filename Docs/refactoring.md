@@ -331,3 +331,67 @@ private void ajouterTache() {
 ### Conclusion
 
 Le refactoring R2 a permis de décomposer la méthode `executer()` en plusieurs méthodes spécialisées. Les tests de non-régression n'ont révélé aucun changement de comportement dans les scénarios vérifiés.
+
+## R6 — Introduce Constant
+
+### Responsable
+
+Membre 2.
+
+### Fichier modifié
+
+`src/taskflow/console/MenuConsole.java`
+
+### Code Smell corrigé
+
+CS-M2-03 — Magic String.
+
+### Problème initial
+
+La méthode `afficherTaches()` contenait deux occurrences d'une même chaîne de caractères utilisée comme séparateur visuel lors de l'affichage des tâches.
+
+Cette répétition rendait la maintenance moins pratique, puisqu'une modification du séparateur nécessitait une intervention à plusieurs endroits du code.
+
+### Code avant refactoring
+
+```java
+System.out.println(
+    "--------------------------------------"
+);
+```
+
+### Code après refactoring
+
+Déclaration d'une constante au niveau de la classe :
+
+```java
+private static final String SEPARATEUR_TACHES =
+    "--------------------------------------";
+```
+
+Utilisation de la constante aux deux emplacements concernés :
+
+```java
+System.out.println(SEPARATEUR_TACHES);
+```
+
+### Améliorations obtenues
+
+- Élimination de la répétition de la chaîne de caractères.
+- Centralisation de la valeur du séparateur.
+- Amélioration de la lisibilité du code.
+- Simplification de la maintenance.
+- Conservation du format d'affichage initial.
+
+### Résultats des tests de non-régression
+
+| Indicateur | PowerShell | Bash |
+|---|---:|---:|
+| Scénarios exécutés | 10 | 10 |
+| Scénarios réussis | 10 | 10 |
+| Scénarios échoués | 0 | 0 |
+| Taux de réussite | 100 % | 100 % |
+
+### Conclusion
+
+Le refactoring R6 permet de centraliser le séparateur utilisé dans l'affichage des tâches. Cette amélioration facilite la maintenance du code sans modifier les fonctionnalités ni le comportement observable de TaskFlow.
