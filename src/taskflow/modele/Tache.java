@@ -5,6 +5,8 @@ import java.util.Objects;
 
 public final class Tache {
 
+    private static final int IDENTIFIANT_MINIMUM = 1;
+
     private final int id;
     private final String titre;
     private Priorite priorite;
@@ -14,7 +16,7 @@ public final class Tache {
     public Tache(int id, String titre, Priorite priorite,
                  LocalDate echeance, Statut statut) {
 
-        if (id <= 0) {
+        if (id < IDENTIFIANT_MINIMUM) {
             throw new IllegalArgumentException(
                 "L'identifiant doit être positif."
             );
@@ -66,52 +68,51 @@ public final class Tache {
     }
 
     public void ajouterEcheance(LocalDate nouvelleEcheance) {
- 
+
         if (nouvelleEcheance == null) {
             throw new IllegalArgumentException(
                 "La date d'échéance est obligatoire."
             );
         }
-    
+
         if (this.echeance != null) {
             throw new IllegalStateException(
                 "Cette tâche possède déjà une échéance."
             );
         }
-    
+
         this.echeance = nouvelleEcheance;
     }
 
     public void modifierEcheance(LocalDate nouvelleEcheance) {
-    
+
         if (nouvelleEcheance == null) {
             throw new IllegalArgumentException(
                 "La nouvelle échéance est obligatoire."
             );
         }
-    
+
         if (this.echeance == null) {
             throw new IllegalStateException(
                 "Cette tâche ne possède aucune échéance à modifier."
             );
         }
-    
+
         if (this.echeance.equals(nouvelleEcheance)) {
             return;
         }
-    
+
         this.echeance = nouvelleEcheance;
     }
 
-
     public boolean supprimerEcheance() {
-    
+
         if (this.echeance == null) {
             return false;
         }
-    
+
         this.echeance = null;
-    
+
         return true;
     }
 }
