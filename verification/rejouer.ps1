@@ -51,7 +51,12 @@ try {
         }
 
         $id = $Matches[1]
-        $reference = Join-Path $references "$id-sortie.txt"
+        $reference = Get-ChildItem -Path $references `
+            -Filter "$id-*.txt" | Select-Object -First 1
+
+        if ($null -ne $reference) {
+            $reference = $reference.FullName
+        }
 
         Write-Host ""
         Write-Host "Execution du scenario $id..." -ForegroundColor Cyan

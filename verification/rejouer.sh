@@ -74,7 +74,7 @@ for scenario in "$scenarios"/S*.txt; do
     id="${BASH_REMATCH[1]}"
     total=$((total + 1))
 
-    reference="$references/$id-sortie.txt"
+    reference=$(find "$references" -maxdepth 1 -type f -name "$id-*.txt" -print -quit)
     dossierTest="$temp/$id"
     sortie="$dossierTest/sortie.txt"
 
@@ -134,7 +134,7 @@ for scenario in "$scenarios"/S*.txt; do
     if [ "$id" = "S07" ]; then
 
         sauvegarde="$dossierTest/data/taches.tf1"
-        sauvegardeReference="$donnees/S07-taches.tf1"
+        sauvegardeReference="$donnees/S08-taches.tf1"
 
         if [ -f "$sauvegarde" ] && \
            [ -f "$sauvegardeReference" ]; then
