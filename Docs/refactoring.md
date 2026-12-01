@@ -79,6 +79,51 @@ Après chaque refactoring, les scénarios de non-régression seront exécutés a
 
 L'analyse de la classe `MenuConsole` a permis d'identifier quatre défauts de conception. Deux refactorings ont été retenus en priorité afin d'améliorer la qualité interne du code sans modifier le comportement de TaskFlow.
 
+## Diagnostic du code — Membre 3
+
+### Fichiers analysés
+
+- `src/taskflow/modele/Tache.java`
+- `src/taskflow/modele/Priorite.java`
+- `src/taskflow/modele/Statut.java`
+
+### Objectif de l'analyse
+
+Identifier les possibilités d'amélioration de la qualité du code dans la couche modèle de TaskFlow sans modifier les règles métier ni le comportement observable de l'application.
+
+### Défauts de conception identifiés
+
+| ID | Catégorie | Emplacement | Problème constaté | Solution proposée |
+|---|---|---|---|---|
+| CS-M3-01 | Magic Number | Constructeur de `Tache` | Valeur numérique utilisée directement pour valider l'identifiant. | Introduction d'une constante nommée. |
+| CS-M3-02 | Duplicate Code | `ajouterEcheance()` et `modifierEcheance()` | Répétition de la vérification d'une échéance nulle. | Centralisation éventuelle de la validation. |
+| CS-M3-03 | Duplicate Code | Constructeur et `setPriorite()` | Répétition de la validation de la priorité. | Centralisation éventuelle de la validation. |
+| CS-M3-04 | Poor Naming | Attribut `id` | Nom abrégé pouvant être rendu plus descriptif. | Renommage éventuel en `identifiant`. |
+
+### Analyse des énumérations
+
+Les classes `Priorite` et `Statut` utilisent déjà des énumérations permettant de limiter les valeurs autorisées. Aucun défaut de conception significatif n'a été identifié dans ces deux fichiers.
+
+### Refactoring retenu
+
+#### R3 — Introduce Constant
+
+Le refactoring consiste à introduire une constante nommée `IDENTIFIANT_MINIMUM`, dont la valeur est `1`, dans la classe `Tache`.
+
+Cette constante sera utilisée pour vérifier la validité de l'identifiant lors de la création d'une tâche.
+
+La modification permettra de rendre la règle de validation plus explicite sans modifier les identifiants acceptés ni les messages d'erreur.
+
+### Vérification de non-régression
+
+Après le refactoring R3, les dix scénarios de non-régression seront exécutés avec les scripts PowerShell et Bash.
+
+Les règles de validation, les identifiants, les priorités, les statuts et les échéances devront conserver leur comportement initial.
+
+### Conclusion
+
+L'analyse de la couche modèle a permis d'identifier quatre possibilités d'amélioration. Le refactoring R3 a été retenu afin de rendre la règle de validation des identifiants plus explicite et d'améliorer la lisibilité du code sans modifier les fonctionnalités de TaskFlow.
+
 ## Diagnostic du code — Membre 4
 
 ### Fichiers analysés
@@ -171,4 +216,3 @@ Le format TF1, les données enregistrées, les règles de validation et les mess
 ### Conclusion
 
 L'analyse de la couche de stockage a permis d'identifier neuf points d'amélioration. Le refactoring R5 a été retenu afin d'éliminer les duplications du code sans modifier le comportement observable de TaskFlow ni compromettre la compatibilité des anciennes sauvegardes.
-
