@@ -237,3 +237,41 @@ Six refactorings ont été retenus :
 Ces refactorings ont pour objectif d'améliorer la lisibilité, la maintenabilité et l'organisation du code sans modifier le comportement observable de TaskFlow.
 
 Le filet de sécurité établi à partir de la version `v1.0.0` permettra de vérifier l'absence de régression après chaque refactoring.
+
+### R3 — Nommer la borne minimale de l’identifiant
+
+**Membre responsable :** membre 3  
+**Fichier :** `src/taskflow/modele/Tache.java`  
+**Méthode concernée :** constructeur de `Tache`  
+**Technique :** introduction d’une constante nommée.
+
+**Constat avant modification :** la condition `id <= 0` exprime directement la limite de validité de l’identifiant. La borne minimale autorisée n’est pas nommée.
+
+**Modification réalisée :** ajout de la constante :
+
+```java
+private static final int IDENTIFIANT_MINIMUM = 1;
+```
+
+Condition avant :
+
+```java
+if (id <= 0) {
+```
+
+Condition après :
+
+```java
+if (id < IDENTIFIANT_MINIMUM) {
+```
+
+**Bénéfice :** le nom de la constante rend explicite la valeur minimale autorisée pour un identifiant.
+
+**Conservation du comportement :** pour un entier, les deux conditions sont équivalentes. Les identifiants inférieurs à 1 restent refusés avec la même exception et le même message.
+
+**Vérifications effectuées :**
+- Compilation réussie.
+- Ajout et affichage d’une tâche d’identifiant 1.
+- Exécution de `verification/rejouer.ps1` : 10 scénarios réussis, 0 échec et 0 scénario ignoré.
+
+**Traçabilité :** travail R3, branche `refactor/R3-constante-tache`. Le lien vers la pull request sera ajouté après sa création.
