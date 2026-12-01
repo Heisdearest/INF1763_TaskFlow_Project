@@ -337,14 +337,35 @@ bash verification/rejouer.sh
 
 ## 7. Bilan des vérifications
 
-| Indicateur | Résultat |
-|---|---|
-| Nombre de scénarios prévus | 10 |
-| Tests réussis | À compléter |
-| Tests échoués | À compléter |
-| Tests ignorés | À compléter |
-| Régressions détectées | À compléter |
+Les dix scénarios de non-régression ont été exécutés avec les scripts PowerShell et Bash. Les résultats obtenus ont été comparés aux sorties de référence générées à partir de la version v1.0.0.
+
+| Scénario | Fonctionnalité vérifiée | PowerShell | Bash |
+|---|---|:---:|:---:|
+| S01 | Ajout d'une tâche | PASS | PASS |
+| S02 | Affichage des tâches | PASS | PASS |
+| S03 | Terminaison d'une tâche | PASS | PASS |
+| S04 | Modification de la priorité | PASS | PASS |
+| S05 | Gestion des échéances | PASS | PASS |
+| S06 | Suppression d'une échéance | PASS | PASS |
+| S07 | Sauvegarde des tâches | PASS | PASS |
+| S08 | Rechargement des tâches | PASS | PASS |
+| S09 | Absence du fichier de sauvegarde | PASS | PASS |
+| S10 | Gestion des saisies invalides | PASS | PASS |
+
+### Synthèse des résultats
+
+| Indicateur | PowerShell | Bash |
+|---|---:|---:|
+| Scénarios exécutés | 10 | 10 |
+| Scénarios réussis | 10 | 10 |
+| Scénarios échoués | 0 | 0 |
+| Scénarios ignorés | 0 | 0 |
+| Taux de réussite | 100 % | 100 % |
+
+Aucune régression n'a été détectée dans les comportements couverts par les dix scénarios.
 
 ## 8. Conclusion
 
-Le filet de sécurité constitue la base de vérification des futurs refactorings. Sa validation complète permettra de vérifier que les améliorations apportées à la structure interne du code préservent les fonctionnalités existantes de TaskFlow.
+Le filet de sécurité de TaskFlow a été mis en place et validé avec succès. Les dix scénarios de non-régression sont reproductibles grâce aux scripts PowerShell et Bash.
+
+Cette vérification constitue une base de référence pour les prochains refactorings. Après chaque modification du code, les scénarios seront exécutés afin de vérifier la conservation du comportement observable de l'application.
