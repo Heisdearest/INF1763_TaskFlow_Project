@@ -253,3 +253,23 @@ Compilation de toutes les sources Java et des programmes de vérification réuss
 - Programmes autonomes : `TestFichierAbsent`, `TestFichierInvalide` (en-tête, ligne corrompue et fichier vide) et `TestErreurSauvegarde` : tous réussis.
 - Revue documentaire des PR #30 à #33 : elles sont fusionnées dans `develop` et ont reçu des commentaires de membres de l'équipe. TF-07 a également fait l'objet de la revue visuelle demandée.
 - **Suivi DoD :** TF-14 est indiqué « Terminé » dans le backlog à la demande de l'équipe. Les assertions fonctionnelles sont réussies et la PR #26 est fusionnée; toutefois, cette PR porte sur des données simulées et aucune revue traçable spécifiquement liée à TF-14 n'a pu être confirmée.
+
+---
+
+# Mini-projet 2 — Filet de sécurité et tests de non-régression
+
+## 1. Objectif
+
+## 2. Organisation des fichiers
+
+## 3. Scénarios de non-régression
+
+## 4. Méthode de vérification
+
+## 5. Exécution des tests
+
+## 6. Critères de validation
+
+## 7. Bilan des vérifications
+
+## 8. Conclusion
