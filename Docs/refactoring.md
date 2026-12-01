@@ -216,3 +216,24 @@ Le format TF1, les données enregistrées, les règles de validation et les mess
 ### Conclusion
 
 L'analyse de la couche de stockage a permis d'identifier neuf points d'amélioration. Le refactoring R5 a été retenu afin d'éliminer les duplications du code sans modifier le comportement observable de TaskFlow ni compromettre la compatibilité des anciennes sauvegardes.
+
+## Bilan collectif du diagnostic
+
+L'analyse collective du code source de TaskFlow a permis de relever 26 points d'amélioration répartis dans six catégories de Code Smells.
+
+Les cinq membres de l'équipe ont participé à l'analyse des différentes couches de l'application.
+
+Six refactorings ont été retenus :
+
+| Référence | Technique | Responsable |
+|---|---|---|
+| R1 | Rename Variable | Membre 1 |
+| R2 | Extract Method | Membre 2 |
+| R3 | Introduce Constant | Membre 3 |
+| R4 | Extract Class | Membre 4 |
+| R5 | Remove Duplicate Code | Membre 5 |
+| R6 | Introduce Constant — Refactoring supplémentaire | Membre 2 |
+
+Ces refactorings ont pour objectif d'améliorer la lisibilité, la maintenabilité et l'organisation du code sans modifier le comportement observable de TaskFlow.
+
+Le filet de sécurité établi à partir de la version `v1.0.0` permettra de vérifier l'absence de régression après chaque refactoring.
