@@ -18,6 +18,9 @@ public final class MenuConsole {
         DateTimeFormatter.ofPattern("uuuu-MM-dd")
             .withResolverStyle(ResolverStyle.STRICT);
 
+    private static final String SEPARATEUR_TACHES =
+        "--------------------------------------";
+
     private final GestionTaches gestion;
     private final Path fichier;
     private final Scanner scanner = new Scanner(System.in);
@@ -31,6 +34,7 @@ public final class MenuConsole {
             java.util.List<Tache> liste) {
 
         if (liste.isEmpty()) {
+
             System.out.println("Aucune tâche enregistrée.");
 
             System.out.println(
@@ -57,6 +61,7 @@ public final class MenuConsole {
     }
 
     private int id() {
+
         return Integer.parseInt(
             demander("Identifiant : ")
         );
@@ -80,6 +85,7 @@ public final class MenuConsole {
             case "basse" -> Priorite.BASSE;
             case "normale" -> Priorite.NORMALE;
             case "élevée", "elevee" -> Priorite.ELEVEE;
+
             default -> throw new IllegalArgumentException(
                 "Priorité invalide."
             );
@@ -105,9 +111,11 @@ public final class MenuConsole {
         }
 
         try {
+
             return LocalDate.parse(saisie, DATE);
 
         } catch (DateTimeParseException e) {
+
             throw new IllegalArgumentException(
                 "Date impossible."
             );
@@ -156,9 +164,7 @@ public final class MenuConsole {
 
             for (Tache tache : liste) {
 
-                System.out.println(
-                    "--------------------------------------"
-                );
+                System.out.println(SEPARATEUR_TACHES);
 
                 System.out.println(
                     "Identifiant : " + tache.getId()
@@ -184,9 +190,7 @@ public final class MenuConsole {
                 );
             }
 
-            System.out.println(
-                "--------------------------------------"
-            );
+            System.out.println(SEPARATEUR_TACHES);
 
             System.out.println(
                 "Nombre total de tâches : " + liste.size()
@@ -327,12 +331,15 @@ public final class MenuConsole {
                     gestion.obtenirToutesLesTaches()
                 );
 
-                System.out.println("Sauvegarde réussie.");
+                System.out.println(
+                    "Sauvegarde réussie."
+                );
 
             } catch (IOException e) {
 
                 System.err.println(
-                    "Échec de sauvegarde : " + e.getMessage()
+                    "Échec de sauvegarde : "
+                    + e.getMessage()
                 );
 
                 System.out.println(
