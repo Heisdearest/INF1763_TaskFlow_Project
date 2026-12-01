@@ -1,5 +1,43 @@
 # Diagnostics de conception et refactoring
 
+## Diagnostic du code — Membre 1
+
+### Fichier analysé
+
+`src/taskflow/Main.java`
+
+### Objectif de l'analyse
+
+Identifier les défauts de conception dans la classe principale de TaskFlow afin d'améliorer la lisibilité et la maintenabilité du code sans modifier le comportement observable de l'application.
+
+### Défauts de conception identifiés
+
+| ID | Catégorie | Emplacement | Problème constaté | Solution proposée |
+|---|---|---|---|---|
+| CS-M1-01 | Poor Naming | Variable `chemin` | Nom insuffisamment descriptif. | Renommer en `cheminFichierSauvegarde`. |
+| CS-M1-02 | Poor Naming | Variable `gestion` | Nom générique ne précisant pas suffisamment son rôle. | Renommer en `gestionnaireTaches`. |
+| CS-M1-03 | Magic String | Méthode `main()` | Chemin du fichier de sauvegarde défini directement dans la méthode. | Introduction d'une constante nommée. |
+| CS-M1-04 | Multiple Responsibilities | Méthode `main()` | Regroupement de plusieurs opérations liées au démarrage et au traitement des erreurs. | Extraction éventuelle d'une méthode spécialisée. |
+
+### Refactoring retenu
+
+#### R1 — Rename Variable
+
+Le refactoring consiste à remplacer certains noms de variables par des noms plus explicites :
+
+- `chemin` devient `cheminFichierSauvegarde`.
+- `gestion` devient `gestionnaireTaches`.
+
+Cette modification permettra d'améliorer la compréhension du code et de préciser le rôle des variables utilisées dans la classe principale.
+
+### Vérification de non-régression
+
+Après le refactoring R1, les dix scénarios de non-régression seront exécutés avec les scripts PowerShell et Bash afin de vérifier que le comportement observable de l'application reste identique à celui de la version `v1.0.0`.
+
+### Conclusion
+
+L'analyse de la classe `Main` a permis d'identifier plusieurs possibilités d'amélioration de la qualité du code. Le refactoring R1 a été retenu afin d'améliorer la lisibilité des noms de variables sans modifier les fonctionnalités de TaskFlow.
+
 ## Diagnostic du code — Membre 2
 
 ### Fichier analysé
