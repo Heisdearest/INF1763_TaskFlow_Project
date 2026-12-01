@@ -1,0 +1,48 @@
+
+=== TaskFlow ===
+1 - Ajouter une tâche
+2 - Afficher les tâches
+3 - Terminer une tâche
+4 - Modifier la priorité
+5 - Ajouter une échéance
+6 - Retirer une échéance
+7 - Sauvegarder
+8 - Modifier une échéance
+0 - Quitter
+Choix : Choix inconnu.
+
+=== TaskFlow ===
+1 - Ajouter une tâche
+2 - Afficher les tâches
+3 - Terminer une tâche
+4 - Modifier la priorité
+5 - Ajouter une échéance
+6 - Retirer une échéance
+7 - Sauvegarder
+8 - Modifier une échéance
+0 - Quitter
+Choix : Identifiant : Erreur : L'identifiant doit être un entier positif.
+
+=== TaskFlow ===
+1 - Ajouter une tâche
+2 - Afficher les tâches
+3 - Terminer une tâche
+4 - Modifier la priorité
+5 - Ajouter une échéance
+6 - Retirer une échéance
+7 - Sauvegarder
+8 - Modifier une échéance
+0 - Quitter
+Choix : Identifiant : Erreur : Identifiant inconnu : 999
+
+=== TaskFlow ===
+1 - Ajouter une tâche
+2 - Afficher les tâches
+3 - Terminer une tâche
+4 - Modifier la priorité
+5 - Ajouter une échéance
+6 - Retirer une échéance
+7 - Sauvegarder
+8 - Modifier une échéance
+0 - Quitter
+Choix : Voulez-vous sauvegarder avant de quitter ? (O/N) : Merci d'avoir utilisé TaskFlow. Au revoir !
