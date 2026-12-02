@@ -433,3 +433,53 @@ System.out.println(SEPARATEUR_TACHES);
 ### Conclusion
 
 Le refactoring R6 permet de centraliser le séparateur utilisé dans l'affichage des tâches. Cette amélioration facilite la maintenance du code sans modifier les fonctionnalités ni le comportement observable de TaskFlow.
+R4 — Extract Class : séparation des responsabilités
+Responsable
+Membre 4.
+Problème identifié
+La classe GestionTachesImpl.java regroupait plusieurs responsabilités, notamment la gestion des tâches et la validation des données. La validation des identifiants était également répétée dans plusieurs méthodes.
+Cette situation augmentait la duplication du code et compliquait sa maintenance.
+Technique de refactoring
+Extract Class — Extraction d'une classe spécialisée dans la validation des données.
+Fichiers concernés
+src/main/java/taskflow/service/GestionTachesImpl.java
+src/main/java/taskflow/service/ValidateurTaches.java
+Code avant le refactoring
+if (id <= 0) {
+    throw new IllegalArgumentException(
+        "L'identifiant doit être un entier positif."
+    );
+}
+Cette validation était répétée dans cinq méthodes de la classe GestionTachesImpl.
+Code après le refactoring
+Dans ValidateurTaches.java :
+static void validerIdentifiant(int id) {
+    if (id <= 0) {
+        throw new IllegalArgumentException(
+            "L'identifiant doit être un entier positif."
+        );
+    }
+}
+Dans GestionTachesImpl.java :
+ValidateurTaches.validerIdentifiant(id);
+La validation du titre a également été externalisée :
+String titreNettoye = ValidateurTaches.validerTitre(titre);
+Justification du refactoring
+La création de la classe ValidateurTaches permet de séparer les responsabilités de validation et de gestion des tâches.
+Cette modification apporte les améliorations suivantes :
+Réduction de la duplication du code.
+Centralisation des règles de validation.
+Amélioration de la lisibilité.
+Respect du principe de responsabilité unique.
+Simplification de la maintenance du code.
+Résultats des tests
+Vérification	Résultat
+Compilation Maven	BUILD SUCCESS
+Tests de non-régression PowerShell	10/10
+Tests de non-régression Bash	10/10
+Conservation des messages d'erreur	Validée
+Conservation des fonctionnalités	Validée
+Modification du comportement observable	Aucune
+Conclusion
+Le refactoring R4 a permis d'améliorer la structure interne du code en séparant les responsabilités de validation et de gestion des tâches.
+Les fonctionnalités existantes sont conservées et aucune régression n'a été détectée dans les scénarios exécutés.
