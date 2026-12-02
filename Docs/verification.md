@@ -369,3 +369,80 @@ Aucune régression n'a été détectée dans les comportements couverts par les 
 Le filet de sécurité de TaskFlow a été mis en place et validé avec succès. Les dix scénarios de non-régression sont reproductibles grâce aux scripts PowerShell et Bash.
 
 Cette vérification constitue une base de référence pour les prochains refactorings. Après chaque modification du code, les scénarios seront exécutés afin de vérifier la conservation du comportement observable de l'application.
+
+## Vérification de la compatibilité des anciennes données
+
+### Responsable
+
+Membre 2.
+
+### Issue associée
+
+MP2-05 — Vérification de la compatibilité des anciennes données.
+
+### Objectif
+
+Vérifier que la migration de TaskFlow vers Maven ne compromet pas la compatibilité avec les fichiers de sauvegarde de la version `v1.0.0`.
+
+### Méthodologie
+
+Les vérifications ont été réalisées dans un environnement temporaire isolé afin de protéger les données originales de l'application.
+
+Les opérations suivantes ont été effectuées :
+
+- Compilation du projet avec Maven Wrapper.
+- Chargement des anciennes données au format TF1.
+- Affichage des tâches existantes.
+- Ajout d'une nouvelle tâche.
+- Modification de la priorité d'une ancienne tâche.
+- Sauvegarde et rechargement des données.
+- Vérification de l'intégrité du fichier de référence.
+- Exécution des scénarios de non-régression.
+
+### Automatisation
+
+Un script PowerShell a été créé :
+
+`verification/verifier-compatibilite.ps1`
+
+Ce script permet d'automatiser la compilation Maven, le chargement des anciennes données, l'ajout d'une tâche, la sauvegarde, le rechargement et la vérification de l'intégrité des données.
+
+La modification de la priorité d'une ancienne tâche a été vérifiée manuellement.
+
+### Commandes d'exécution
+
+```powershell
+.\mvnw.cmd clean package
+.\verification\verifier-compatibilite.ps1
+.\verification\rejouer.ps1
+```
+
+```bash
+bash verification/rejouer.sh
+```
+
+### Résultats obtenus
+
+| Vérification | Résultat |
+|---|---|
+| Compilation Maven | BUILD SUCCESS |
+| Chargement des anciennes données | Réussi |
+| Affichage des anciennes tâches | Réussi |
+| Ajout d'une nouvelle tâche | Réussi |
+| Modification d'une ancienne tâche | Réussi |
+| Conservation des identifiants | Réussi |
+| Conservation du format TF1 | Réussi |
+| Sauvegarde des données | Réussi |
+| Rechargement des données | Réussi |
+| Intégrité du fichier de référence | Réussi |
+| Script de compatibilité | COMPATIBILITE VALIDEE |
+| Tests PowerShell | 10/10 |
+| Tests Bash | 10/10 |
+
+### Conclusion
+
+Les vérifications réalisées démontrent que la migration vers Maven préserve la compatibilité avec les anciennes sauvegardes testées de TaskFlow.
+
+Les anciennes données peuvent être chargées, modifiées, sauvegardées et rechargées sans perte d'information constatée.
+
+Aucune régression n'a été détectée dans les scénarios exécutés.
