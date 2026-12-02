@@ -171,3 +171,55 @@ Le mini-projet TaskFlow a permis de mettre en pratique les principes du dévelop
 Les fonctionnalités développées ont été validées par une campagne de 15 tests fonctionnels et d'intégration, tous réussis.
 
 L'application constitue une solution simple de gestion des tâches en mode console et illustre l'utilisation de Java, Git et GitHub dans le cadre d'un projet réalisé en équipe.
+
+## Construction du projet avec Maven
+
+Le projet TaskFlow utilise Apache Maven pour automatiser la compilation et la construction de l'application.
+
+### Prérequis
+
+- JDK Java 16 ou supérieur.
+- Git.
+- Une connexion Internet lors de la première compilation.
+
+L'installation locale de Maven n'est pas nécessaire grâce au Maven Wrapper intégré au projet.
+
+### Maven Wrapper
+
+Le Maven Wrapper garantit l'utilisation de la même version de Maven (3.9.16) par tous les membres de l'équipe.
+
+Les fichiers suivants sont intégrés au dépôt :
+
+- `mvnw` : script pour Linux, macOS et Git Bash.
+- `mvnw.cmd` : script pour Windows.
+- `.mvn/wrapper/maven-wrapper.properties` : configuration du Wrapper.
+
+### Commandes de compilation
+
+Sous Git Bash, Linux ou macOS :
+
+```bash
+./mvnw clean compile
+```
+
+Sous Windows (CMD) :
+
+```cmd
+mvnw.cmd clean compile
+```
+
+### Construction du fichier JAR
+
+```bash
+./mvnw clean package
+```
+
+Le fichier JAR généré est disponible dans le dossier `target/`.
+
+### Vérification de la version de Maven
+
+```bash
+./mvnw -version
+```
+
+Une construction réussie se termine par le message `BUILD SUCCESS`.
