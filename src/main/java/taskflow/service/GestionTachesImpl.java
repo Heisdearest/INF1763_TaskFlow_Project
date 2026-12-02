@@ -1,287 +1,206 @@
 package taskflow.service;
-
+ 
+import taskflow.modele.Tache;
+import taskflow.modele.Priorite;
+import taskflow.modele.Statut;
+ 
 import java.time.LocalDate;
-import java.util.*;
-
-import taskflow.modele.*;
-
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+ 
 public final class GestionTachesImpl implements GestionTaches {
-
-    private final Map<Integer, Tache> taches =
-            new LinkedHashMap<>();
-
+ 
+    private final Map<Integer, Tache> taches = new LinkedHashMap<>();
+ 
     private int prochainId = 1;
-
+ 
     @Override
     public Tache ajouterTache(
             String titre,
             Priorite priorite,
             LocalDate echeance) {
-
-        // Vérifier que le titre existe.
-        if (titre == null || titre.isBlank()) {
-            throw new IllegalArgumentException(
-                "Le titre de la tâche est obligatoire."
-            );
+ 
+        String titreNettoye = ValidateurTaches.validerTitre(titre);
+ 
+        if (priorite == null) {
+            priorite = Priorite.NORMALE;
         }
-
-        // On Supprime les espaces inutiles.
-        String titreNettoye = titre.strip();
-
-        // On Vérifie la longueur du titre.
-        if (titreNettoye.length() > 150) {
-            throw new IllegalArgumentException(
-                "Le titre ne doit pas dépasser 150 caractères."
-            );
-        }
-
-        // Définir une priorité par défaut.
-        Priorite prioriteFinale =
-            priorite == null
-                ? Priorite.NORMALE
-                : priorite;
-
-        // Vérifier la disponibilité des identifiants.
-        if (prochainId <= 0 ||
-            prochainId == Integer.MAX_VALUE) {
-
+ 
+        if (prochainId <= 0 || prochainId == Integer.MAX_VALUE) {
             throw new IllegalStateException(
                 "Aucun nouvel identifiant disponible."
             );
         }
-
-        // Créer la tâche.
-        Tache nouvelleTache = new Tache(
+ 
+        Tache tache = new Tache(
             prochainId,
             titreNettoye,
-            prioriteFinale,
+            priorite,
             echeance,
             Statut.A_FAIRE
         );
-
-        // Ajouter la tâche à la collection.
-        taches.put(
-            nouvelleTache.getId(),
-            nouvelleTache
-        );
-
-        // Préparer le prochain identifiant.
+ 
+        taches.put(prochainId, tache);
+ 
         prochainId++;
-
-        return nouvelleTache;
+ 
+        return tache;
     }
-
-
+ 
     @Override
     public List<Tache> obtenirToutesLesTaches() {
-
+ 
         return Collections.unmodifiableList(
             new ArrayList<>(taches.values())
         );
     }
-
+ 
     @Override
     public Tache trouverParId(int id) {
-
+ 
         Tache tache = taches.get(id);
-
+ 
         if (tache == null) {
             throw new IllegalArgumentException(
                 "Identifiant inconnu : " + id
             );
         }
-
+ 
         return tache;
     }
-
+ 
     @Override
     public boolean terminerTache(int id) {
-
-        if (id <= 0) {
-            throw new IllegalArgumentException(
-                "L'identifiant doit être un entier positif."
-            );
-        }
-
+ 
+        ValidateurTaches.validerIdentifiant(id);
+ 
         Tache tache = trouverParId(id);
-
+ 
         if (tache.getStatut() == Statut.TERMINEE) {
             return false;
         }
-
+ 
         tache.terminer();
-
+ 
         return true;
     }
-
+ 
     @Override
-    public void modifierPriorite(
-            int id,
-            Priorite priorite) {
-
-        if (id <= 0) {
-            throw new IllegalArgumentException(
-                "L'identifiant doit être un entier positif."
-            );
-        }
-
+    public void modifierPriorite(int id, Priorite priorite) {
+ 
+        ValidateurTaches.validerIdentifiant(id);
+ 
         if (priorite == null) {
             throw new IllegalArgumentException(
                 "La priorité est obligatoire."
             );
         }
-
+ 
         Tache tache = trouverParId(id);
-
+ 
         if (tache.getPriorite() == priorite) {
             return;
         }
-
+ 
         tache.setPriorite(priorite);
     }
-
+ 
     @Override
-    public void modifierEcheance(
-            int id,
-            LocalDate echeance) {
-    
-        if (id <= 0) {
-            throw new IllegalArgumentException(
-                "L'identifiant doit être un entier positif."
-            );
-        }
-    
-        if (echeance == null) {
+    public void modifierEcheance(int id, LocalDate nouvelleDate) {
+ 
+        ValidateurTaches.validerIdentifiant(id);
+ 
+        if (nouvelleDate == null) {
             throw new IllegalArgumentException(
                 "La nouvelle échéance est obligatoire."
             );
         }
-    
+ 
         Tache tache = trouverParId(id);
-    
-        tache.modifierEcheance(echeance);
+ 
+        tache.modifierEcheance(nouvelleDate);
     }
-
+ 
     @Override
-
-    public void remplacerToutes(List<Tache> donnees) {
-    
-        if (donnees == null) {
-
-            throw new IllegalArgumentException(
-
-                "La liste des tâches ne peut pas être nulle."
-
-            );
-
-        }
-    
-        Map<Integer, Tache> nouvellesTaches =
-
-            new LinkedHashMap<>();
-    
-        int plusGrandId = 0;
-    
-        for (Tache tache : donnees) {
-    
-            if (tache == null) {
-
-                throw new IllegalArgumentException(
-
-                    "Une tâche chargée ne peut pas être nulle."
-
-                );
-
-            }
-    
-            int id = tache.getId();
-    
-            if (id <= 0) {
-
-                throw new IllegalArgumentException(
-
-                    "Identifiant invalide : " + id
-
-                );
-
-            }
-    
-            if (nouvellesTaches.containsKey(id)) {
-
-                throw new IllegalArgumentException(
-
-                    "Identifiant dupliqué : " + id
-
-                );
-
-            }
-    
-            nouvellesTaches.put(id, tache);
-    
-            if (id > plusGrandId) {
-
-                plusGrandId = id;
-
-            }
-
-        }
-    
-        if (plusGrandId == Integer.MAX_VALUE) {
-
-            throw new IllegalArgumentException(
-
-                "Impossible de générer un nouvel identifiant."
-
-            );
-
-        }
-    
-        // Remplacer les données seulement après validation.
-
-        taches.clear();
-    
-        taches.putAll(nouvellesTaches);
-    
-        // Préparer un identifiant supérieur au maximum chargé.
-
-        prochainId = plusGrandId + 1;
-
-    }
-
-    @Override
-    public void ajouterEcheance(int id, LocalDate echeance) {
-    
-        if (id <= 0) {
-            throw new IllegalArgumentException(
-                "L'identifiant doit être un entier positif."
-            );
-        }
-    
-        if (echeance == null) {
+    public void ajouterEcheance(int id, LocalDate date) {
+ 
+        ValidateurTaches.validerIdentifiant(id);
+ 
+        if (date == null) {
             throw new IllegalArgumentException(
                 "La date d'échéance est obligatoire."
             );
         }
-    
+ 
         Tache tache = trouverParId(id);
-    
-        tache.ajouterEcheance(echeance);
+ 
+        tache.ajouterEcheance(date);
     }
-
-
+ 
     @Override
     public boolean supprimerEcheance(int id) {
-    
-        if (id <= 0) {
-            throw new IllegalArgumentException(
-                "L'identifiant doit être un entier positif."
-            );
-        }
-    
+ 
+        ValidateurTaches.validerIdentifiant(id);
+ 
         Tache tache = trouverParId(id);
-    
+ 
         return tache.supprimerEcheance();
     }
-
-
+ 
+    @Override
+    public void remplacerToutes(List<Tache> nouvellesTaches) {
+ 
+        if (nouvellesTaches == null) {
+            throw new IllegalArgumentException(
+                "La liste des tâches ne peut pas être nulle."
+            );
+        }
+ 
+        Map<Integer, Tache> nouvelles =
+            new LinkedHashMap<>();
+ 
+        int maxId = 0;
+ 
+        for (Tache tache : nouvellesTaches) {
+ 
+            if (tache == null) {
+                throw new IllegalArgumentException(
+                    "Une tâche chargée ne peut pas être nulle."
+                );
+            }
+ 
+            int id = tache.getId();
+ 
+            if (id <= 0) {
+                throw new IllegalArgumentException(
+                    "Identifiant invalide : " + id
+                );
+            }
+ 
+            if (nouvelles.containsKey(id)) {
+                throw new IllegalArgumentException(
+                    "Identifiant dupliqué : " + id
+                );
+            }
+ 
+            nouvelles.put(id, tache);
+ 
+            maxId = Math.max(maxId, id);
+        }
+ 
+        if (maxId == Integer.MAX_VALUE) {
+            throw new IllegalArgumentException(
+                "Impossible de générer un nouvel identifiant."
+            );
+        }
+ 
+        taches.clear();
+ 
+        taches.putAll(nouvelles);
+ 
+        prochainId = maxId + 1;
+    }
 }
