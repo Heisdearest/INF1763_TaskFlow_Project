@@ -17,3 +17,9 @@ tests-erreur-sauvegarde/
 
 # Configuration locale
 .vscode/
+
+# Construction Maven
+target/
+
+# Journaux de l'application
+logs/
