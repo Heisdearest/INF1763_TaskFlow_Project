@@ -128,8 +128,8 @@ L'analyse de la couche modèle a permis d'identifier quatre possibilités d'amé
 
 ### Fichiers analysés
 
-- `src/taskflow/service/GestionTaches.java`
-- `src/taskflow/service/GestionTachesImpl.java`
+- [`GestionTaches.java`](../src/main/java/taskflow/service/GestionTaches.java)
+- [`GestionTachesImpl.java`](../src/main/java/taskflow/service/GestionTachesImpl.java)
 
 ### Objectif de l'analyse
 
@@ -149,23 +149,17 @@ Identifier les défauts de conception dans la couche service de TaskFlow afin d'
 
 #### R4 — Séparation des responsabilités (Extract Class)
 
-Le refactoring consiste à créer une classe `ValidateurTaches` chargée de centraliser certaines opérations de validation actuellement présentes dans `GestionTachesImpl`.
+`GestionTachesImpl` validait le titre lors de la création d’une tâche et répétait la vérification de l’identifiant dans cinq méthodes. Le refactoring extrait ces règles dans [`ValidateurTaches.java`](../src/main/java/taskflow/service/ValidateurTaches.java).
 
-Cette séparation permettra de :
-
-- Réduire les responsabilités de la classe `GestionTachesImpl`.
-- Éliminer la duplication du code de validation des identifiants.
-- Centraliser les règles de validation des titres.
-- Améliorer la lisibilité et la maintenabilité du code.
-- Faciliter les futures évolutions de l'application.
+| Règle extraite | Méthode | Appels dans `GestionTachesImpl` |
+|---|---|---|
+| Refuser un titre nul ou blanc, retirer les espaces aux extrémités et vérifier la limite de 150 caractères définie par `LONGUEUR_MAXIMALE_TITRE`. | `validerTitre` | `ajouterTache` |
+| Refuser un identifiant inférieur ou égal à zéro. | `validerIdentifiant` | `terminerTache`, `modifierPriorite`, `modifierEcheance`, `ajouterEcheance` et `supprimerEcheance` |
 
 ### Vérification de non-régression
 
-Les scénarios de non-régression seront exécutés après le refactoring afin de vérifier que les fonctionnalités, les messages d'erreur, les règles de validation et les résultats de l'application restent identiques à ceux de la version de référence `v1.0.0`.
+La compilation a réussi. Le script [`verification/rejouer.ps1`](../verification/rejouer.ps1) a rejoué les scénarios S01 à S10 et comparé leurs sorties aux références de `v1.0.0`. Les 10 scénarios ont réussi, avec 0 échec et 0 scénario ignoré.
 
-### Conclusion
-
-L'analyse des fichiers de la couche service a permis d'identifier cinq défauts de conception. Le refactoring R4 a été retenu afin de mieux séparer les responsabilités entre la gestion des tâches et la validation des données, sans modifier le comportement fonctionnel de TaskFlow.
 ## Diagnostic du code — Membre 5
 
 ### Fichiers analysés
