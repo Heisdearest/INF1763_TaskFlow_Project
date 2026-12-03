@@ -446,3 +446,52 @@ Les vérifications réalisées démontrent que la migration vers Maven préserve
 Les anciennes données peuvent être chargées, modifiées, sauvegardées et rechargées sans perte d'information constatée.
 
 Aucune régression n'a été détectée dans les scénarios exécutés.
+
+
+## Vérification de la journalisation — MP2-06
+
+**Responsable** · Membre 4
+
+### Objectif
+
+Vérifier le fonctionnement du système de journalisation et s'assurer que son intégration ne modifie pas le comportement existant de TaskFlow.
+
+### Tests fonctionnels de journalisation
+
+| Identifiant | Scénario | Niveau attendu | Résultat |
+| --- | --- | --- | --- |
+| INFO-01 | Démarrage de TaskFlow | INFO | À confirmer |
+| INFO-02 | Chargement des tâches | INFO | À confirmer |
+| INFO-03 | Sauvegarde réussie | INFO | À confirmer |
+| INFO-04 | Sauvegarde avant fermeture | INFO | À confirmer |
+| INFO-05 | Arrêt de TaskFlow | INFO | À confirmer |
+| WARN-01 | Choix de menu invalide | WARN | À confirmer |
+| WARN-02 | Identifiant inconnu | WARN | À confirmer |
+| WARN-03 | Tentative de terminer une tâche déjà terminée | WARN | À confirmer |
+| WARN-04 | Saisie invalide | WARN | À confirmer |
+| WARN-05 | Réponse de fermeture invalide | WARN | À confirmer |
+| ERROR-01 | Fichier de sauvegarde invalide | ERROR | À confirmer |
+| ERROR-02 | Échec de sauvegarde | ERROR | À confirmer |
+| ERROR-03 | Échec de sauvegarde avant fermeture | ERROR | À confirmer |
+
+### Tests de non-régression
+
+Les scripts de vérification ont été adaptés pour prendre en compte les dépendances Maven introduites par la journalisation.
+
+| Vérification | Résultat attendu | Résultat obtenu |
+| --- | --- | --- |
+| Compilation Maven | BUILD SUCCESS | À confirmer |
+| Script PowerShell | 10/10 | À confirmer |
+| Script Bash | 10/10 | À confirmer |
+| Compatibilité des anciennes données TF1 | VALIDÉE | À confirmer |
+| Conservation des affichages console | Conforme | À confirmer |
+| Création du fichier taskflow.log | Conforme | À confirmer |
+| Absence de titres des tâches dans les journaux | Conforme | À confirmer |
+
+### Protection des données
+
+Les tests de journalisation sont réalisés dans des environnements temporaires indépendants afin de protéger les données originales de l'application.
+
+### Conclusion
+
+La validation de MP2-06 nécessite la réussite des tests de journalisation, des scénarios de non-régression et du test de compatibilité des anciennes données.
