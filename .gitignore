@@ -23,3 +23,9 @@ target/
 
 # Journaux de l'application
 logs/
+# Journaux de l'application
+logs/
+*.log
+ 
+# Fichiers generes par Maven
+target/

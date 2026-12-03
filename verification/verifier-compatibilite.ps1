@@ -1,9 +1,7 @@
 $ErrorActionPreference = "Stop"
 
 $racine = Split-Path -Parent $PSScriptRoot
-
 $reference = Join-Path $PSScriptRoot "donnees/S08-taches.tf1"
-
 $test = Join-Path $env:TEMP (
     "TaskFlow-Compatibilite-" + [guid]::NewGuid().ToString()
 )
@@ -14,6 +12,23 @@ function Verifier($condition, $message) {
     }
 
     Write-Host "PASS : $message" -ForegroundColor Green
+}
+
+function Lire-SortieListe($classpath, $dossier, $message) {
+    $entree = Join-Path $dossier "liste-entree.txt"
+    $sortie = Join-Path $dossier "liste-sortie.txt"
+    Set-Content -LiteralPath $entree -Encoding ASCII -Value @("2", "0", "N")
+
+    $processus = Start-Process -FilePath java `
+        -ArgumentList '-Dfile.encoding=UTF-8', '-cp', "`"$classpath`"", 'taskflow.Main' `
+        -WorkingDirectory $dossier `
+        -RedirectStandardInput $entree `
+        -RedirectStandardOutput $sortie `
+        -WindowStyle Hidden -Wait -PassThru
+
+    Verifier ($processus.ExitCode -eq 0) $message
+
+    [IO.File]::ReadAllText($sortie, [Text.Encoding]::UTF8)
 }
 
 Push-Location $racine
@@ -28,19 +43,21 @@ try {
         "Maven Wrapper disponible"
 
     # Compilation Maven
-    & .\mvnw.cmd clean package
+    & .\mvnw.cmd clean package dependency:copy-dependencies `
+        '-DincludeScope=runtime'
 
     Verifier ($LASTEXITCODE -eq 0) `
         "Compilation Maven reussie"
 
     $classes = (Resolve-Path "target/classes").Path
+    $dependances = Join-Path (Resolve-Path "target").Path "dependency\*"
+    $classpath = "$classes;$dependances"
 
     # Preparation des anciennes donnees
     New-Item -ItemType Directory `
         -Path "$test\data" -Force | Out-Null
 
     $fichier = Join-Path $test "data/taches.tf1"
-
     Copy-Item $reference $fichier
 
     $hashInitial = (Get-FileHash $reference).Hash
@@ -60,16 +77,11 @@ try {
 
     try {
         # Chargement des anciennes donnees
-        $sortie = @("2", "0", "N") |
-            & java "-Dfile.encoding=UTF-8" `
-                -cp $classes taskflow.Main
-
-        Verifier ($LASTEXITCODE -eq 0) `
+        $sortieListe = Lire-SortieListe $classpath $test `
             "Chargement des anciennes donnees"
 
-        $sortieConcatenee = ($sortie -join "`n")
-
-        Verifier ($sortieConcatenee.Contains(" : 2")) `
+        $libelleTotal = "Nombre total de t$([char]0x00E2)ches"
+        Verifier ($sortieListe.Contains("${libelleTotal} : 2")) `
             "Deux anciennes taches affichees"
 
         Verifier ((Get-FileHash $fichier).Hash -eq $hashInitial) `
@@ -85,7 +97,7 @@ try {
             "0",
             "N"
         ) | & java "-Dfile.encoding=UTF-8" `
-            -cp $classes taskflow.Main
+            -cp $classpath taskflow.Main
 
         Verifier ($LASTEXITCODE -eq 0) `
             "Ajout et sauvegarde executes"
@@ -102,24 +114,19 @@ try {
             "Nouvelle sauvegarde enregistree"
 
         foreach ($ligne in ($anciennesLignes | Select-Object -Skip 1)) {
-            Verifier ($nouvellesLignes -contains $ligne) `
+            Verifier ($nouvellesLignes -ccontains $ligne) `
                 "Ancienne tache conservee"
         }
 
         # Rechargement apres sauvegarde
-        $sortie = @("2", "0", "N") |
-            & java "-Dfile.encoding=UTF-8" `
-                -cp $classes taskflow.Main
-
-        Verifier ($LASTEXITCODE -eq 0) `
+        $sortieListe = Lire-SortieListe $classpath $test `
             "Rechargement reussi"
 
-        $sortieConcatenee = ($sortie -join "`n")
-
-        Verifier ($sortieConcatenee.Contains(" : 3")) `
+        Verifier ($sortieListe.Contains("${libelleTotal} : 3")) `
             "Trois taches rechargees"
 
-    } finally {
+    }
+    finally {
         Pop-Location
     }
 
@@ -129,8 +136,8 @@ try {
     Write-Host ""
     Write-Host "COMPATIBILITE VALIDEE" -ForegroundColor Green
 
-} finally {
-
+}
+finally {
     Pop-Location
 
     if (Test-Path $test) {

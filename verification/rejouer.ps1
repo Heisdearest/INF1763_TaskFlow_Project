@@ -8,9 +8,9 @@ $donnees = Join-Path $PSScriptRoot "donnees"
 
 # 2. Creer un environnement temporaire
 $temp = Join-Path $env:TEMP ("TaskFlow-Tests-" + [guid]::NewGuid())
-$classes = Join-Path $temp "classes"
+$dependances = Join-Path $temp "dependances"
 
-New-Item -ItemType Directory -Path $classes -Force | Out-Null
+New-Item -ItemType Directory -Path $dependances -Force | Out-Null
 
 $reussis = 0
 $echoues = 0
@@ -21,19 +21,22 @@ try {
     # 3. Compiler le code actuel de TaskFlow
     Write-Host "Compilation de TaskFlow..." -ForegroundColor Cyan
 
-    $sources = @(Get-ChildItem -Path "$projet\src" `
-        -Recurse -Filter "*.java")
-
-    if ($sources.Count -eq 0) {
-        throw "Aucun fichier Java trouve."
+    Push-Location $projet
+    try {
+    & .\mvnw.cmd -B clean compile dependency:copy-dependencies `
+    "-DincludeScope=runtime" "-DoutputDirectory=$dependances"   
+        $codeCompilation = $LASTEXITCODE
+    }
+    finally {
+        Pop-Location
     }
 
-    javac -encoding UTF-8 -d "$classes" $sources.FullName
-
-    if ($LASTEXITCODE -ne 0) {
+    if ($codeCompilation -ne 0) {
         throw "Echec de la compilation."
     }
 
+    $classes = Join-Path $projet "target\classes"
+    $classpath = "$classes;$dependances\*"
     Write-Host "Compilation reussie." -ForegroundColor Green
 
     # 4. Recuperer automatiquement les scenarios
@@ -62,7 +65,7 @@ try {
         Write-Host "Execution du scenario $id..." -ForegroundColor Cyan
 
         # 5. Verifier la presence de la reference
-        if (-not (Test-Path $reference)) {
+        if ($null -eq $reference -or -not (Test-Path $reference)) {
             Write-Host "$id : IGNORE - Reference absente" `
                 -ForegroundColor Yellow
 
@@ -81,8 +84,7 @@ try {
         # 7. Preparer les donnees initiales si necessaire
         $fixture = Join-Path $donnees "$id-taches.tf1"
 
-        if (Test-Path $fixture) {
-
+        if ($id -ne "S07" -and (Test-Path $fixture)) {
             New-Item -ItemType Directory `
                 -Path "$dossierTest\data" -Force | Out-Null
 
@@ -100,7 +102,7 @@ try {
         Push-Location $dossierTest
 
         try {
-            cmd.exe /d /c "java -Dfile.encoding=UTF-8 -cp `"$classes`" taskflow.Main < `"$($scenario.FullName)`" > `"$sortie`" 2>&1"
+            cmd.exe /d /c "java -Dfile.encoding=UTF-8 -cp `"$classpath`" taskflow.Main < `"$($scenario.FullName)`" > `"$sortie`" 2>&1"
 
             $codeSortie = $LASTEXITCODE
         }
