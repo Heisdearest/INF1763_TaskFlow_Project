@@ -97,3 +97,4 @@ has context menu
 | TF-13 | Signaler un échec de sauvegarde                                 | Haute              | Terminé |
 | TF-14 | Ajouter une tâche après rechargement sans conflit d'identifiant | Haute              | Terminé |
 | TF-15 | Quitter proprement l'application                                | Normale            | Terminé |
+| TF-16 | Exporter les tâches vers un fichier Excel (.xlsx)               | Haute              | Terminé |

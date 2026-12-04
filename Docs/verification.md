@@ -243,13 +243,14 @@ Compilation de toutes les sources Java et des programmes de vérification réuss
 - **Résultat obtenu :** conforme; les erreurs de chargement sont détectées, le démarrage invalide retourne le code `1` et les octets des fichiers d'origine restent identiques. Le fichier UTF-8 invalide est également rejeté. `TestFichierInvalide` a réussi ses trois cas.
 - **Statut :** Réussi.
 
-## Revalidation intégrée TF-01 à TF-15
+## Revalidation intégrée TF-01 à TF-16
 
-**Date :** 2026-10-19
-**Méthode :** compilation de toutes les sources Java dans un répertoire temporaire, puis exécution d'un banc d'intégration temporaire couvrant les scénarios normaux, erreurs pertinentes, parcours console, stockage et démarrage. Aucun fichier généré n'a été ajouté au dépôt.
+**Date :** 2026-12-04
+**Méthode :** compilation de toutes les sources Java dans un répertoire temporaire, puis exécution d'un banc d'intégration temporaire couvrant les scénarios normaux, erreurs pertinentes, parcours console, stockage, démarrage et export Excel. Aucun fichier généré n'a été ajouté au dépôt.
 
 - Compilation : réussie avec `javac -encoding UTF-8`.
-- Banc d'intégration : **37 assertions réussies** pour TF-01 à TF-15. Les scénarios comprennent notamment les validations des entrées, la modification et la suppression d'échéances, les opérations de stockage, le chargement au démarrage, l'absence de fichier, la préservation d'un fichier corrompu, la continuité des identifiants et les deux choix de sauvegarde à la fermeture.
+- Banc d'intégration : **37 assertions réussies** pour TF-01 à TF-15, complété par le test TF-16. Les scénarios comprennent notamment les validations des entrées, la modification et la suppression d'échéances, les opérations de stockage, le chargement au démarrage, l'absence de fichier, la préservation d'un fichier corrompu, la continuité des identifiants et les deux choix de sauvegarde à la fermeture.
+- Export Excel : toutes les tâches sont exportées dans un fichier `.xlsx` à cinq colonnes, les échéances absentes restent des cellules vides, et les erreurs liées à un fichier ouvert ou inaccessible sont signalées correctement.
 - Programmes autonomes : `TestFichierAbsent`, `TestFichierInvalide` (en-tête, ligne corrompue et fichier vide) et `TestErreurSauvegarde` : tous réussis.
 - Revue documentaire des PR #30 à #33 : elles sont fusionnées dans `develop` et ont reçu des commentaires de membres de l'équipe. TF-07 a également fait l'objet de la revue visuelle demandée.
 - **Suivi DoD :** TF-14 est indiqué « Terminé » dans le backlog à la demande de l'équipe. Les assertions fonctionnelles sont réussies et la PR #26 est fusionnée; toutefois, cette PR porte sur des données simulées et aucune revue traçable spécifiquement liée à TF-14 n'a pu être confirmée.

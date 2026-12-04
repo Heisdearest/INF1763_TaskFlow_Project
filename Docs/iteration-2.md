@@ -74,15 +74,15 @@ Aucune anomalie n'a été détectée pendant cette campagne de vérification et 
 
 En considérant l'ensemble du projet, les résultats sont les suivants :
 
-* Nombre total de récits utilisateurs : 15.
-* Nombre total de tests fonctionnels et d'intégration : 15.
-* Tests réussis : 15.
+* Nombre total de récits utilisateurs : 16.
+* Nombre total de tests fonctionnels et d'intégration : 16.
+* Tests réussis : 16.
 * Tests échoués : 0.
 * Taux global de réussite : 100 %.
 
 Ces résultats confirment que les fonctionnalités vérifiées répondent aux comportements attendus dans l'environnement de test utilisé.
 
-Le détail des vérifications est présenté dans le document `Docs/tests-integration.md`.
+Le détail des vérifications est présenté dans le document `Docs/tests-intégration.md`.
 
 ## 6. Difficultés rencontrées
 
@@ -116,7 +116,7 @@ Les travaux ont notamment porté sur :
 
 Ces éléments correspondent aux fonctionnalités prévues dans les récits utilisateurs de la deuxième itération.
 
-Une campagne finale de tests fonctionnels et d'intégration a ensuite permis de vérifier l'ensemble des 15 récits utilisateurs du projet.
+Une campagne finale de tests fonctionnels et d'intégration a ensuite permis de vérifier l'ensemble des 16 récits utilisateurs du projet.
 
 Tous les tests ont été exécutés avec succès, sans échec ni correction supplémentaire.
 
@@ -141,7 +141,7 @@ Les travaux ont notamment porté sur la gestion des listes vides, la suppression
 
 La collaboration entre les cinq membres s'est poursuivie à travers l'utilisation des branches Git, des Pull Requests et de la branche d'intégration `develop`.
 
-La phase finale de vérification a constitué un résultat particulièrement positif. Les **15 tests fonctionnels et d'intégration ont été exécutés avec succès, sans aucun échec ni aucune correction nécessaire**.
+La phase finale de vérification a constitué un résultat particulièrement positif. Les **16 tests fonctionnels et d'intégration ont été exécutés avec succès, sans aucun échec ni aucune correction nécessaire**.
 
 Ces résultats ont permis de confirmer le bon fonctionnement des fonctionnalités testées et de renforcer la confiance de l'équipe dans la qualité du logiciel.
 
@@ -172,7 +172,7 @@ La deuxième itération a permis de compléter les fonctionnalités de l'applica
 
 Les développements réalisés ont renforcé la gestion des tâches, la persistance des données et le traitement des situations particulières, notamment les fichiers absents ou invalides et les erreurs de sauvegarde.
 
-La campagne finale de vérification s'est conclue par un résultat satisfaisant : **les 15 tests correspondant aux récits utilisateurs TF-01 à TF-15 ont été réussis, sans échec ni correction supplémentaire**.
+La campagne finale de vérification s'est conclue par un résultat satisfaisant : **les 16 tests correspondant aux récits utilisateurs TF-01 à TF-16 ont été réussis, sans échec ni correction supplémentaire**.
 
 Ces résultats démontrent que les fonctionnalités vérifiées répondent aux comportements attendus dans l'environnement de test utilisé.
 

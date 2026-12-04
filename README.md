@@ -26,9 +26,10 @@ TaskFlow propose les fonctionnalités suivantes :
 - Détecter les fichiers de sauvegarde invalides.
 - Gérer les erreurs de sauvegarde.
 - Garantir l'unicité des identifiants après chargement.
+- Exporter toutes les tâches vers un fichier Excel (.xlsx).
 - Quitter correctement l'application.
 
-Ces fonctionnalités correspondent aux récits utilisateurs TF-01 à TF-15.
+Ces fonctionnalités correspondent aux récits utilisateurs TF-01 à TF-16.
 
 ## 3. Technologies utilisées
 
@@ -38,23 +39,27 @@ Ces fonctionnalités correspondent aux récits utilisateurs TF-01 à TF-15.
 - **Plateforme collaborative :** GitHub
 - **Suivi du travail :** GitHub Projects
 - **Interface utilisateur :** Console
+- **Construction :** Apache Maven (Maven Wrapper intégré)
+- **Exportation Excel :** Apache POI
+- **Journalisation :** SLF4J
 
 ## 4. Organisation du projet
 
 Le code source est organisé en plusieurs composantes :
 
-- [`src/taskflow/Main.java`](./src/taskflow/Main.java) : point d'entrée de l'application.
-- [`src/taskflow/modele/`](./src/taskflow/modele/) : représentation des tâches, des priorités et des statuts.
-- [`src/taskflow/service/`](./src/taskflow/service/) : logique de gestion des tâches.
-- [`src/taskflow/stockage/`](./src/taskflow/stockage/) : sauvegarde et chargement des données.
-- [`src/taskflow/console/`](./src/taskflow/console/) : interface utilisateur en mode console.
-- [`Docs/`](./Docs/) : documentation du projet.
+- [`src/main/java/taskflow/Main.java`](./src/main/java/taskflow/Main.java) : point d'entrée de l'application.
+- [`src/main/java/taskflow/modele/`](./src/main/java/taskflow/modele/) : représentation des tâches, des priorités et des statuts.
+- [`src/main/java/taskflow/service/`](./src/main/java/taskflow/service/) : logique de gestion des tâches.
+- [`src/main/java/taskflow/stockage/`](./src/main/java/taskflow/stockage/) : sauvegarde et chargement des données.
+- [`src/main/java/taskflow/console/`](./src/main/java/taskflow/console/) : interface utilisateur en mode console.
+- [`src/main/java/taskflow/export/`](./src/main/java/taskflow/export/) : exportation des tâches vers Excel.
+- [`pom.xml`](./pom.xml) : configuration Maven (dépendances et construction).
 
 ## 5. Prérequis
 
 Pour compiler et exécuter TaskFlow, il faut disposer :
 
-- D'un JDK 17 ou d'une version ultérieure.
+- JDK Java 17 ou supérieur.
 - D'un terminal PowerShell sous Windows pour utiliser les commandes ci-dessous.
 - De Git pour récupérer le dépôt.
 
@@ -76,25 +81,28 @@ Set-Location INF1763_TaskFlow_Project
 
 ## 7. Compilation
 
-Les fichiers `.class` du dossier `out` sont suivis par Git dans ce dépôt. Pour éviter de les modifier pendant la compilation, placer les nouvelles classes dans un répertoire temporaire :
+La compilation se fait avec Maven, grâce au Maven Wrapper intégré
+(aucune installation de Maven n'est nécessaire). Depuis la racine du projet :
 
 ```powershell
-$classes = Join-Path $env:TEMP ("taskflow-classes-" + [guid]::NewGuid().ToString("N"))
-New-Item -ItemType Directory -Path $classes | Out-Null
-$sources = Get-ChildItem -Path .\src -Recurse -Filter *.java | ForEach-Object FullName
-javac -encoding UTF-8 -d $classes $sources
-if ($LASTEXITCODE -ne 0) { throw "La compilation a échoué." }
+.\mvnw.cmd clean compile
 ```
+
+Une compilation réussie se termine par le message `BUILD SUCCESS`.
+Les classes générées sont placées dans le dossier `target/`.
 
 ## 8. Exécution
 
 Depuis la racine du projet, démarrer l'application avec :
 
 ```powershell
-java -cp $classes taskflow.Main
+.\mvnw.cmd compile exec:java "-Dexec.mainClass=taskflow.Main"
 ```
 
-Le menu principal de TaskFlow apparaît dans la console. L'utilisateur peut ensuite choisir une option pour effectuer les opérations proposées.
+Le menu principal de TaskFlow apparaît dans la console. L'utilisateur peut
+ensuite choisir une option pour effectuer les opérations proposées.
+(Un JAR exécutable peut aussi être construit : voir la section
+« Construction du projet avec Maven ».)
 
 ## 9. Sauvegarde des données
 
@@ -106,17 +114,16 @@ Si le fichier n'existe pas, l'application démarre avec une liste vide. Si le fi
 
 Pour exécuter TaskFlow sans utiliser le fichier de données du dépôt, lancez-le depuis un répertoire temporaire :
 
-```powershell
+$jar = (Resolve-Path .\target\taskflow-1.1.0-SNAPSHOT.jar).Path
 $testDir = Join-Path $env:TEMP ("taskflow-run-" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $testDir | Out-Null
 Push-Location $testDir
 try {
-    java -cp $classes taskflow.Main
+    java -jar $jar
 }
 finally {
     Pop-Location
 }
-```
 
 ## 10. Organisation du développement
 
@@ -130,18 +137,18 @@ Développement des fonctionnalités principales de gestion des tâches et des m�
 
 Finalisation des fonctionnalités, gestion des cas particuliers et préparation de la validation finale.
 
-Le backlog comprend 15 récits utilisateurs répartis entre les cinq membres de l'équipe.
+Le backlog comprend 16 récits utilisateurs répartis entre les cinq membres de l'équipe.
 
 Le développement collaboratif a utilisé des branches de fonctionnalités, des commits et des Pull Requests. La branche `develop` a servi à l'intégration des fonctionnalités, tandis que `main` est destinée à contenir la version finale validée.
 
 ## 11. Tests et validation
 
-Une campagne finale de tests fonctionnels et d'intégration a été réalisée pour vérifier les récits utilisateurs TF-01 à TF-15.
+Une campagne finale de tests fonctionnels et d'intégration a été réalisée pour vérifier les récits utilisateurs TF-01 à TF-16.
 
 **Résultats :**
 
-- Nombre total de tests : 15.
-- Tests réussis : 15.
+- Nombre total de tests : 16.
+- Tests réussis : 16.
 - Tests échoués : 0.
 - Taux de réussite : 100 %.
 - Corrections nécessaires après les tests : 0.
@@ -168,7 +175,7 @@ Le projet a été réalisé par une équipe de cinq membres. Les responsabilité
 
 Le mini-projet TaskFlow a permis de mettre en pratique les principes du développement collaboratif, de la gestion des versions et de l'organisation agile du travail.
 
-Les fonctionnalités développées ont été validées par une campagne de 15 tests fonctionnels et d'intégration, tous réussis.
+Les fonctionnalités développées ont été validées par une campagne de 16 tests fonctionnels et d'intégration, tous réussis.
 
 L'application constitue une solution simple de gestion des tâches en mode console et illustre l'utilisation de Java, Git et GitHub dans le cadre d'un projet réalisé en équipe.
 
