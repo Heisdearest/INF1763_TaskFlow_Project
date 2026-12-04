@@ -43,7 +43,7 @@ try {
         "Maven Wrapper disponible"
 
     # Compilation Maven
-    & .\mvnw.cmd clean package dependency:copy-dependencies `
+    & .\mvnw.cmd clean compile dependency:copy-dependencies `
         '-DincludeScope=runtime'
 
     Verifier ($LASTEXITCODE -eq 0) `
