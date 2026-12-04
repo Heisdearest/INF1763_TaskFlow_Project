@@ -137,18 +137,18 @@ Développement des fonctionnalités principales de gestion des tâches et des m�
 
 Finalisation des fonctionnalités, gestion des cas particuliers et préparation de la validation finale.
 
-Le backlog comprend 15 récits utilisateurs répartis entre les cinq membres de l'équipe.
+Le backlog comprend 16 récits utilisateurs répartis entre les cinq membres de l'équipe.
 
 Le développement collaboratif a utilisé des branches de fonctionnalités, des commits et des Pull Requests. La branche `develop` a servi à l'intégration des fonctionnalités, tandis que `main` est destinée à contenir la version finale validée.
 
 ## 11. Tests et validation
 
-Une campagne finale de tests fonctionnels et d'intégration a été réalisée pour vérifier les récits utilisateurs TF-01 à TF-15.
+Une campagne finale de tests fonctionnels et d'intégration a été réalisée pour vérifier les récits utilisateurs TF-01 à TF-16.
 
 **Résultats :**
 
-- Nombre total de tests : 15.
-- Tests réussis : 15.
+- Nombre total de tests : 16.
+- Tests réussis : 16.
 - Tests échoués : 0.
 - Taux de réussite : 100 %.
 - Corrections nécessaires après les tests : 0.
@@ -175,7 +175,7 @@ Le projet a été réalisé par une équipe de cinq membres. Les responsabilité
 
 Le mini-projet TaskFlow a permis de mettre en pratique les principes du développement collaboratif, de la gestion des versions et de l'organisation agile du travail.
 
-Les fonctionnalités développées ont été validées par une campagne de 15 tests fonctionnels et d'intégration, tous réussis.
+Les fonctionnalités développées ont été validées par une campagne de 16 tests fonctionnels et d'intégration, tous réussis.
 
 L'application constitue une solution simple de gestion des tâches en mode console et illustre l'utilisation de Java, Git et GitHub dans le cadre d'un projet réalisé en équipe.
 

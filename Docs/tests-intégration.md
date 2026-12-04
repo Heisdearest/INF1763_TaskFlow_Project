@@ -53,7 +53,7 @@ Les tests ont pour objectifs de vérifier :
 | T13 | TF-13 | Réussi   | Une erreur de sauvegarde est détectée et signalée. |
 | T14 | TF-14 | Réussi   | Le nouvel identifiant est supérieur au maximum des identifiants chargés. |
 | T15 | TF-15 | Réussi   | La fermeture avec sauvegarde, sans sauvegarde et avec réponse invalide fonctionne correctement. |
-| T16 | TF-16 | Échoué| Export de toutes les tâches vers un fichier .xlsx à cinq colonnes ; échéance absente produisant une cellule vide ; erreur signalée si le fichier est ouvert. |
+| T16 | TF-16 | Réussi   | Export de toutes les tâches vers un fichier .xlsx à cinq colonnes ; échéance absente produisant une cellule vide ; erreur signalée si le fichier est ouvert. |
 
 5. Anomalies détectées
 
@@ -61,17 +61,16 @@ Aucune anomalie détectée.
 
 6. Synthèse des résultats
 . Nombre total de tests : 16
-. Tests réussis : 15
-. Tests échoués : 1
+. Tests réussis : 16
+. Tests échoués : 0
 . Tests non exécutés : 0
 
 7. Conclusion
 
 Les tests fonctionnels et d'intégration réalisés sur l'application TaskFlow ont permis de vérifier le bon fonctionnement des fonctionnalités développées par les cinq membres de l'équipe.
 
-Au total, **15 sur 16 tests correspondant aux récits utilisateurs TF-01 à TF-16 ont été exécutés avec succès**, soit un taux de réussite de environ **94%**. Un échec constaté durant cette phase de vérification. 
+Au total, **16 sur 16 tests correspondant aux récits utilisateurs TF-01 à TF-16 ont été exécutés avec succès**, soit un taux de réussite de **100 %**.
 
-Les tests ont notamment permis de valider la création et l'affichage des tâches, la modification des priorités et des statuts, la gestion des échéances, la sauvegarde et le chargement des données,, ainsi que la gestion des erreurs et la fermeture de l'application Mais pas l'exportation des tâches vers Excel
+Les tests ont notamment permis de valider la création et l'affichage des tâches, la modification des priorités et des statuts, la gestion des échéances, la sauvegarde et le chargement des données, la gestion des erreurs, la fermeture de l'application et l'exportation des tâches vers Excel.
 
-
-**En conclusion, TaskFlow est considéré comme fonctionnel et mais inapte pour la préparation de sa livraison finale**, sous réserve de la vérification des derniers éléments documentaires et des exigences de remise du projet.
+**En conclusion, TaskFlow est considéré comme fonctionnel et prêt pour la livraison finale**, sous réserve de la vérification des derniers éléments documentaires et des exigences de remise du projet.
