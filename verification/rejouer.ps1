@@ -84,7 +84,7 @@ try {
         # 7. Preparer les donnees initiales si necessaire
         $fixture = Join-Path $donnees "$id-taches.tf1"
 
-        if ($id -ne "S07" -and (Test-Path $fixture)) {
+        if (Test-Path $fixture) {
             New-Item -ItemType Directory `
                 -Path "$dossierTest\data" -Force | Out-Null
 

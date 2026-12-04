@@ -496,3 +496,77 @@ Les tests de journalisation sont réalisés dans des environnements temporaires 
 ### Conclusion
 
 La validation de MP2-06 nécessite la réussite des tests de journalisation, des scénarios de non-régression et du test de compatibilité des anciennes données.
+
+## Vérification de la gestion des erreurs d'exportation Excel — TF-17
+
+### Responsable
+
+Membre 2.
+
+### Objectif
+
+Vérifier le bon fonctionnement de l'exportation Excel, la gestion des erreurs, la journalisation, la protection des données et l'absence de régression des fonctionnalités existantes.
+
+### Environnement de test
+
+| Élément | Description |
+|---|---|
+| Système d'exploitation | Windows |
+| Langage | Java 17 |
+| Outil de compilation | Maven Wrapper |
+| Terminal | PowerShell et Git Bash |
+| Application | TaskFlow |
+| Version | 1.1.0-SNAPSHOT |
+| Branche | feature/m2-tf17-erreurs-export-excel |
+| Bibliothèque d'exportation | Apache POI |
+| Journalisation | SLF4J et Logback |
+
+### Résultats des tests fonctionnels
+
+| Test | Scénario | Résultat attendu | Résultat |
+|---|---|---|---|
+| T01 | Exportation normale | Création du fichier Excel contenant les tâches | Réussi, avec réserve sur l'encodage |
+| T02 | Chemin invalide | Refus de l'exportation et message d'erreur | À confirmer |
+| T03 | Fichier Excel verrouillé | Refus de l'exportation | Réussi |
+| T04 | Permissions insuffisantes | Refus de l'écriture | À confirmer |
+| T05 | Journalisation des erreurs | Présence des messages ERROR dans les journaux | À confirmer |
+| T06 | Continuité de l'application | Retour au menu après une erreur | Réussi |
+| T07 | Protection des données | Empreintes SHA256 inchangées après un échec | À confirmer |
+| T08 | Exportation après déverrouillage | Création ou remplacement du fichier Excel | Réussi |
+
+### Tests de non-régression
+
+Les scripts PowerShell et Bash ont été exécutés afin de vérifier les fonctionnalités existantes de TaskFlow.
+
+| Scénario | Fonctionnalité | PowerShell | Bash |
+|---|---|---|---|
+| S01 | Ajouter une tâche | À confirmer | À confirmer |
+| S02 | Afficher les tâches | À confirmer | À confirmer |
+| S03 | Terminer une tâche | À confirmer | À confirmer |
+| S04 | Modifier la priorité | À confirmer | À confirmer |
+| S05 | Gérer une échéance | À confirmer | À confirmer |
+| S06 | Supprimer une échéance | À confirmer | À confirmer |
+| S07 | Sauvegarder les tâches | À confirmer | À confirmer |
+| S08 | Recharger les tâches | À confirmer | À confirmer |
+| S09 | Gérer un fichier absent | À confirmer | À confirmer |
+| S10 | Gérer une saisie invalide | À confirmer | À confirmer |
+
+### Difficultés rencontrées
+
+- Le verrouillage du fichier Excel empêchait le calcul de son empreinte SHA256 tant que le fichier était ouvert.
+- Un avertissement Log4j2 a été observé pendant l'utilisation d'Apache POI.
+- Une anomalie d'affichage des caractères accentués a été constatée pendant le test d'exportation normale.
+- Des échecs ont été rencontrés lors des premiers tests de non-régression.
+
+### Ajustements apportés
+
+- Calcul de l'empreinte SHA256 avant le verrouillage du fichier Excel.
+- Fermeture complète d'Excel avant de tester à nouveau l'exportation.
+- Correction des problèmes rencontrés lors des tests de non-régression.
+- Signalement de l'avertissement Log4j2 pour son traitement dans MP2-09.
+
+### Conclusion
+
+Les tests observés confirment le fonctionnement de l'exportation normale, la gestion d'un fichier Excel verrouillé et la reprise de l'exportation après son déverrouillage.
+
+La validation complète de TF-17 nécessite la confirmation des derniers résultats de vérification.
