@@ -123,7 +123,7 @@ Cette répartition est à confirmer. Le fichier `MenuConsole.java` et la classe 
 - La version initiale fournie est une **base technique proposée** ; l'équipe doit la relire, l'adapter et produire ses propres contributions Git et Pull Requests.
 - Le programme ne sauvegarde pas automatiquement à la fermeture : il demande à l'utilisateur s'il souhaite sauvegarder avant de quitter. Une réponse affirmative déclenche la sauvegarde; une réponse négative quitte sans sauvegarder. En cas d'échec, la fermeture est annulée.
 - Des programmes de vérification autonomes couvrent notamment l'absence de fichier, les fichiers invalides et l'échec de sauvegarde. Les résultats des scénarios de vérification, y compris les contrôles manuels, sont consignés dans `Docs/verification.md`.
-- Construction : `./mvnw clean package` produit un JAR exécutable (`target/taskflow-1.1.0-SNAPSHOT.jar`) qui inclut ses dépendances (Apache POI, SLF4J). Il se lance avec `java -jar`. La procédure complète est dans `README.md`.
+- Construction : `./mvnw clean package` produit un JAR exécutable (`target/taskflow-1.1.0.jar`) qui inclut ses dépendances (Apache POI, SLF4J). Il se lance avec `java -jar`. La procédure complète est dans `README.md`.
 - L'exportation Excel est vérifiée manuellement : extension `.xlsx`, cinq colonnes, toutes les tâches, échéance absente (cellule vide), liste vide et fichier déjà ouvert. Les résultats sont consignés dans `Docs/verification.md`.
 
 ## 9. Rôle des fichiers
