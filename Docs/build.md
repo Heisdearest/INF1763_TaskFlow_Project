@@ -47,6 +47,16 @@ La compilation et la récupération des dépendances sont effectuées avec Maven
 .\mvnw.cmd dependency:copy-dependencies
 ```
 
+### Reproductibilité de la construction
+
+Le plugin Maven Enforcer est exécuté automatiquement pendant le cycle de construction. Il vérifie que Maven est en version 3.9.16, celle fixée par `mvnw`, et que le JDK est en version 17 ou ultérieure, conformément à la cible Java du projet. Une version différente de Maven ou un JDK trop ancien fait échouer le build avec un message explicite avant la compilation.
+
+Utilisez le wrapper pour garantir la version attendue de Maven :
+
+```powershell
+.\mvnw.cmd clean package
+```
+
 L'application peut ensuite être exécutée avec la commande suivante :
 
 ```powershell
