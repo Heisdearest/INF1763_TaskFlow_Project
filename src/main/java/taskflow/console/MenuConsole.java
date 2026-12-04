@@ -1,5 +1,6 @@
 package taskflow.console;
  
+import taskflow.export.ExcelExporter;
 import taskflow.modele.Priorite;
 import taskflow.modele.Tache;
 import taskflow.service.GestionTaches;
@@ -8,6 +9,7 @@ import taskflow.stockage.SauvegardeTaches;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
  
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.time.LocalDate;
@@ -42,7 +44,6 @@ public class MenuConsole {
     private boolean afficherMessageSiListeVide(List<Tache> liste) {
  
         if (liste.isEmpty()) {
- 
             System.out.println("Aucune tâche enregistrée.");
  
             System.out.println(
@@ -87,13 +88,9 @@ public class MenuConsole {
         }
  
         return switch (saisie.toLowerCase(Locale.ROOT)) {
- 
             case "basse" -> Priorite.BASSE;
- 
             case "normale" -> Priorite.NORMALE;
- 
             case "élevée", "elevee" -> Priorite.ELEVEE;
- 
             default -> throw new IllegalArgumentException(
                 "Priorité invalide."
             );
@@ -113,18 +110,14 @@ public class MenuConsole {
         }
  
         if (!saisie.matches("\\d{4}-\\d{2}-\\d{2}")) {
- 
             throw new IllegalArgumentException(
                 "Format AAAA-MM-JJ attendu."
             );
         }
  
         try {
- 
             return LocalDate.parse(saisie, DATE);
- 
         } catch (DateTimeParseException e) {
- 
             throw new IllegalArgumentException(
                 "Date impossible."
             );
@@ -134,7 +127,6 @@ public class MenuConsole {
     private void afficherMenu() {
  
         System.out.println("\n=== TaskFlow ===");
- 
         System.out.println("1 - Ajouter une tâche");
         System.out.println("2 - Afficher les tâches");
         System.out.println("3 - Terminer une tâche");
@@ -143,15 +135,14 @@ public class MenuConsole {
         System.out.println("6 - Retirer une échéance");
         System.out.println("7 - Sauvegarder");
         System.out.println("8 - Modifier une échéance");
+        System.out.println("9 - Exporter vers Excel");
         System.out.println("0 - Quitter");
     }
  
     private void ajouterTache() {
  
         String titre = demander("Titre : ");
- 
         Priorite p = priorite(true);
- 
         LocalDate d = date(true);
  
         Tache tache = gestion.ajouterTache(titre, p, d);
@@ -166,31 +157,24 @@ public class MenuConsole {
         var liste = gestion.obtenirToutesLesTaches();
  
         if (!afficherMessageSiListeVide(liste)) {
- 
             System.out.println(
                 "\n========== LISTE DES TÂCHES =========="
             );
  
             for (Tache tache : liste) {
- 
                 System.out.println(SEPARATEUR_TACHES);
- 
                 System.out.println(
                     "Identifiant : " + tache.getId()
                 );
- 
                 System.out.println(
                     "Titre       : " + tache.getTitre()
                 );
- 
                 System.out.println(
                     "Priorité    : " + tache.getPriorite()
                 );
- 
                 System.out.println(
                     "Statut      : " + tache.getStatut()
                 );
- 
                 System.out.println(
                     "Échéance    : "
                     + (tache.getEcheance() == null
@@ -200,7 +184,6 @@ public class MenuConsole {
             }
  
             System.out.println(SEPARATEUR_TACHES);
- 
             System.out.println(
                 "Nombre total de tâches : " + liste.size()
             );
@@ -210,19 +193,14 @@ public class MenuConsole {
     private void terminerTache() {
  
         int identifiant = id();
- 
         boolean modifie = gestion.terminerTache(identifiant);
  
         if (modifie) {
- 
             System.out.println("Tâche terminée.");
- 
         } else {
- 
             LOGGER.warn(
                 "Tentative de terminer une tâche déjà terminée."
             );
- 
             System.out.println("Tâche déjà terminée.");
         }
     }
@@ -230,7 +208,6 @@ public class MenuConsole {
     private void modifierPriorite() {
  
         int identifiant = id();
- 
         Priorite p = priorite(false);
  
         gestion.modifierPriorite(identifiant, p);
@@ -241,7 +218,6 @@ public class MenuConsole {
     private void ajouterEcheance() {
  
         int identifiant = id();
- 
         LocalDate nouvelleDate = date(false);
  
         gestion.ajouterEcheance(
@@ -257,18 +233,14 @@ public class MenuConsole {
     private void supprimerEcheance() {
  
         int identifiant = id();
- 
         boolean supprimee =
             gestion.supprimerEcheance(identifiant);
  
         if (supprimee) {
- 
             System.out.println(
                 "Date d'échéance supprimée avec succès."
             );
- 
         } else {
- 
             System.out.println(
                 "Cette tâche ne possède aucune échéance."
             );
@@ -282,23 +254,22 @@ public class MenuConsole {
         );
  
         try {
+            List<Tache> taches = gestion.obtenirToutesLesTaches();
  
             SauvegardeTaches.sauvegarder(
                 fichier,
-                gestion.obtenirToutesLesTaches()
+                taches
             );
  
             LOGGER.info(
                 "Sauvegarde réussie : {} tâche(s).",
-                gestion.obtenirToutesLesTaches().size()
+                taches.size()
             );
  
             System.out.println(
                 "Les tâches ont été sauvegardées avec succès."
             );
- 
         } catch (IOException e) {
- 
             LOGGER.error(
                 "Échec de la sauvegarde. Type d'erreur : {}",
                 e.getClass().getSimpleName()
@@ -307,16 +278,13 @@ public class MenuConsole {
             System.out.println(
                 "ERREUR : la sauvegarde a échoué."
             );
- 
             System.out.println(
                 "Détail : " + e.getMessage()
             );
- 
             System.out.println(
                 "Vérifiez le dossier de destination "
                 + "et les autorisations d'écriture."
             );
- 
             System.out.println(
                 "Les tâches restent disponibles "
                 + "dans l'application."
@@ -324,10 +292,49 @@ public class MenuConsole {
         }
     }
  
+    private void exporterExcel() {
+ 
+        String nom = demander("Nom du fichier Excel [taches.xlsx] : ");
+ 
+        if (nom.isEmpty()) {
+            nom = "taches.xlsx";
+        }
+ 
+        File destination = new File(nom);
+ 
+        try {
+            List<Tache> taches = gestion.obtenirToutesLesTaches();
+ 
+            File fichierExporte =
+                new ExcelExporter().exporter(taches, destination);
+ 
+            LOGGER.info(
+                "Export Excel réussi : {} tâche(s).",
+                taches.size()
+            );
+ 
+            System.out.println(
+                "Export réussi : " + taches.size()
+                + " tâche(s) dans "
+                + fichierExporte.getAbsolutePath()
+            );
+        } catch (IOException e) {
+            LOGGER.error(
+                "Échec de l'export Excel. Type d'erreur : {}",
+                e.getClass().getSimpleName()
+            );
+ 
+            System.out.println("ERREUR : l'export a échoué.");
+            System.out.println("Détail : " + e.getMessage());
+            System.out.println(
+                "Vérifiez que le fichier n'est pas ouvert dans Excel."
+            );
+        }
+    }
+ 
     private void modifierEcheance() {
  
         int identifiant = id();
- 
         LocalDate nouvelleDate = date(false);
  
         gestion.modifierEcheance(
@@ -347,23 +354,21 @@ public class MenuConsole {
         );
  
         if (reponse.equalsIgnoreCase("O")) {
- 
             try {
+                List<Tache> taches = gestion.obtenirToutesLesTaches();
  
                 SauvegardeTaches.sauvegarder(
                     fichier,
-                    gestion.obtenirToutesLesTaches()
+                    taches
                 );
  
                 LOGGER.info(
                     "Sauvegarde avant fermeture réussie : {} tâche(s).",
-                    gestion.obtenirToutesLesTaches().size()
+                    taches.size()
                 );
  
                 System.out.println("Sauvegarde réussie.");
- 
             } catch (IOException e) {
- 
                 LOGGER.error(
                     "Échec de la sauvegarde avant fermeture. Type : {}",
                     e.getClass().getSimpleName()
@@ -379,9 +384,7 @@ public class MenuConsole {
  
                 return false;
             }
- 
         } else if (!reponse.equalsIgnoreCase("N")) {
- 
             LOGGER.warn(
                 "Réponse de fermeture invalide."
             );
@@ -403,38 +406,25 @@ public class MenuConsole {
     public void executer() {
  
         while (true) {
- 
             afficherMenu();
  
             try {
- 
                 switch (demander("Choix : ")) {
- 
                     case "1" -> ajouterTache();
- 
                     case "2" -> afficherTaches();
- 
                     case "3" -> terminerTache();
- 
                     case "4" -> modifierPriorite();
- 
                     case "5" -> ajouterEcheance();
- 
                     case "6" -> supprimerEcheance();
- 
                     case "7" -> sauvegarderTaches();
- 
                     case "8" -> modifierEcheance();
- 
+                    case "9" -> exporterExcel();
                     case "0" -> {
- 
                         if (quitter()) {
                             return;
                         }
                     }
- 
                     default -> {
- 
                         LOGGER.warn(
                             "Choix de menu invalide."
                         );
@@ -444,29 +434,22 @@ public class MenuConsole {
                         );
                     }
                 }
- 
             } catch (IllegalArgumentException e) {
- 
                 if (e.getMessage() != null
 && e.getMessage().startsWith(
                         "Identifiant inconnu:"
                     )) {
- 
                     LOGGER.warn(
                         "Identifiant de tâche inconnu."
                     );
- 
                 } else if (e.getMessage() != null
 && e.getMessage().startsWith(
                         "Identifiant inconnu :"
                     )) {
- 
                     LOGGER.warn(
                         "Identifiant de tâche inconnu."
                     );
- 
                 } else {
- 
                     LOGGER.warn(
                         "Saisie ou opération invalide."
                     );
@@ -475,9 +458,7 @@ public class MenuConsole {
                 System.out.println(
                     "Erreur : " + e.getMessage()
                 );
- 
             } catch (IllegalStateException e) {
- 
                 LOGGER.warn(
                     "Interruption de la saisie ou état invalide."
                 );
