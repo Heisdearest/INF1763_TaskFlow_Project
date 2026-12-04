@@ -516,7 +516,7 @@ Vérifier le bon fonctionnement de l'exportation Excel, la gestion des erreurs, 
 | Outil de compilation | Maven Wrapper |
 | Terminal | PowerShell et Git Bash |
 | Application | TaskFlow |
-| Version | 1.1.0-SNAPSHOT |
+| Version | 1.1.0 |
 | Branche | feature/m2-tf17-erreurs-export-excel |
 | Bibliothèque d'exportation | Apache POI |
 | Journalisation | SLF4J et Logback |

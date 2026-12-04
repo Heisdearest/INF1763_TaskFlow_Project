@@ -1,4 +1,4 @@
-# INF1763 — Mini-projet 1 : TaskFlow
+# INF1763 — TaskFlow 1.1.0
 
 ## 1. Présentation du projet
 
@@ -6,7 +6,7 @@ TaskFlow est une application de gestion des tâches développée en Java dans le
 
 Le projet a été réalisé par une équipe de cinq membres selon une démarche de développement collaboratif reposant sur des itérations, un backlog de récits utilisateurs et l'utilisation de Git et GitHub.
 
-L'application fonctionne en mode console et permet à l'utilisateur de créer, consulter et gérer ses tâches, ainsi que de sauvegarder et de recharger ses données.
+TaskFlow est une application Java 17 de gestion des tâches en mode console. Elle permet de gérer les tâches, de les sauvegarder et de les recharger, et d'exporter la liste au format Excel (`.xlsx`). La version livrable documentée ici est **1.1.0**.
 
 ## 2. Fonctionnalités
 
@@ -33,7 +33,7 @@ Ces fonctionnalités correspondent aux récits utilisateurs TF-01 à TF-16.
 
 ## 3. Technologies utilisées
 
-- **Langage :** Java 17 ou version ultérieure
+- **Langage :** Java 17 ou version ultérieure (JDK requis)
 - **Environnement de développement :** Visual Studio Code
 - **Gestion de versions :** Git
 - **Plateforme collaborative :** GitHub
@@ -53,6 +53,10 @@ Le code source est organisé en plusieurs composantes :
 - [`src/main/java/taskflow/stockage/`](./src/main/java/taskflow/stockage/) : sauvegarde et chargement des données.
 - [`src/main/java/taskflow/console/`](./src/main/java/taskflow/console/) : interface utilisateur en mode console.
 - [`src/main/java/taskflow/export/`](./src/main/java/taskflow/export/) : exportation des tâches vers Excel.
+- [`src/main/resources/`](./src/main/resources/) : configuration de l'application, dont la journalisation.
+- [`data/`](./data/) : fichier de sauvegarde par défaut.
+- [`Docs/`](./Docs/) : architecture, organisation, bilans d'itération et rapports de vérification.
+- [`verification/`](./verification/) : scripts, scénarios et données de vérification.
 - [`pom.xml`](./pom.xml) : configuration Maven (dépendances et construction).
 
 ## 5. Prérequis
@@ -61,7 +65,7 @@ Pour compiler et exécuter TaskFlow, il faut disposer :
 
 - JDK Java 17 ou supérieur.
 - D'un terminal PowerShell sous Windows pour utiliser les commandes ci-dessous.
-- De Git pour récupérer le dépôt.
+- D'une connexion Internet lors de la première construction, pour télécharger Maven et les dépendances.
 
 Visual Studio Code est recommandé, mais il n'est pas obligatoire pour compiler et exécuter l'application.
 
@@ -79,30 +83,27 @@ Accéder au dossier du projet :
 Set-Location INF1763_TaskFlow_Project
 ```
 
-## 7. Compilation
+## 7. Construction
 
-La compilation se fait avec Maven, grâce au Maven Wrapper intégré
-(aucune installation de Maven n'est nécessaire). Depuis la racine du projet :
+Depuis la racine du projet, construisez le JAR exécutable avec le Maven Wrapper intégré (aucune installation locale de Maven n'est nécessaire) :
 
 ```powershell
-.\mvnw.cmd clean compile
+.\mvnw.cmd clean package
 ```
 
-Une compilation réussie se termine par le message `BUILD SUCCESS`.
-Les classes générées sont placées dans le dossier `target/`.
+Une construction réussie se termine par `BUILD SUCCESS`. Le fichier exécutable produit est `target\taskflow-1.1.0.jar`.
 
 ## 8. Exécution
 
-Depuis la racine du projet, démarrer l'application avec :
+Lancez l'application depuis la racine du projet :
 
 ```powershell
-.\mvnw.cmd compile exec:java "-Dexec.mainClass=taskflow.Main"
+java -jar target\taskflow-1.1.0.jar
 ```
 
-Le menu principal de TaskFlow apparaît dans la console. L'utilisateur peut
-ensuite choisir une option pour effectuer les opérations proposées.
-(Un JAR exécutable peut aussi être construit : voir la section
-« Construction du projet avec Maven ».)
+Le menu principal apparaît dans la console. Les options permettent d'ajouter une tâche (1), d'afficher les tâches (2), de terminer une tâche (3), de modifier sa priorité (4), d'ajouter (5), retirer (6) ou modifier (8) une échéance, de sauvegarder (7), d'exporter vers Excel (9), ou de quitter (0). Les priorités acceptées sont `Basse`, `Normale` et `Élevée`; les échéances utilisent le format `AAAA-MM-JJ`. En quittant, répondez `O` pour sauvegarder avant la fermeture ou `N` pour quitter sans sauvegarder.
+
+L'export Excel demande un nom de fichier; la valeur par défaut est `taches.xlsx`. Le fichier `.xlsx` est créé dans le répertoire courant.
 
 ## 9. Sauvegarde des données
 
@@ -114,7 +115,8 @@ Si le fichier n'existe pas, l'application démarre avec une liste vide. Si le fi
 
 Pour exécuter TaskFlow sans utiliser le fichier de données du dépôt, lancez-le depuis un répertoire temporaire :
 
-$jar = (Resolve-Path .\target\taskflow-1.1.0-SNAPSHOT.jar).Path
+```powershell
+$jar = (Resolve-Path .\target\taskflow-1.1.0.jar).Path
 $testDir = Join-Path $env:TEMP ("taskflow-run-" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $testDir | Out-Null
 Push-Location $testDir
@@ -124,6 +126,7 @@ try {
 finally {
     Pop-Location
 }
+```
 
 ## 10. Organisation du développement
 
@@ -153,7 +156,7 @@ Une campagne finale de tests fonctionnels et d'intégration a été réalisée p
 - Taux de réussite : 100 %.
 - Corrections nécessaires après les tests : 0.
 
-Les résultats détaillés sont disponibles dans [`Docs/tests-intégration.md`](./Docs/tests-intégration.md) et [`Docs/verification.md`](./Docs/verification.md).
+Les résultats détaillés sont disponibles dans [`Docs/tests-intégration.md`](./Docs/tests-intégration.md), [`Docs/verification.md`](./Docs/verification.md) et le rapport de construction MP2-11 [`Docs/verification-build.md`](./Docs/verification-build.md).
 
 ## 12. Documentation
 
@@ -169,7 +172,7 @@ Les documents du projet sont regroupés dans le dossier [`Docs/`](./Docs/) :
 
 ## 13. Équipe de développement
 
-Le projet a été réalisé par une équipe de cinq membres. Les responsabilités de chaque membre et les récits utilisateurs qui lui ont été attribués sont présentés dans [`Docs/Organisation.md`](./Docs/Organisation.md).
+Le projet a été réalisé par une équipe de cinq membres : Dedji Nonteponjesu Ayedjo Dearest, Nkeng Mandes Louis, Tazo Penawo Ducret Wilfrid, Ngondy Loïc Vianney et Mopi Foning Miguel Landry. Les responsabilités et les récits attribués à chacun sont présentés dans [`Docs/Organisation.md`](./Docs/Organisation.md).
 
 ## 14. Conclusion
 
@@ -181,52 +184,4 @@ L'application constitue une solution simple de gestion des tâches en mode conso
 
 ## Construction du projet avec Maven
 
-Le projet TaskFlow utilise Apache Maven pour automatiser la compilation et la construction de l'application.
-
-### Prérequis
-
-- JDK Java 16 ou supérieur.
-- Git.
-- Une connexion Internet lors de la première compilation.
-
-L'installation locale de Maven n'est pas nécessaire grâce au Maven Wrapper intégré au projet.
-
-### Maven Wrapper
-
-Le Maven Wrapper garantit l'utilisation de la même version de Maven (3.9.16) par tous les membres de l'équipe.
-
-Les fichiers suivants sont intégrés au dépôt :
-
-- `mvnw` : script pour Linux, macOS et Git Bash.
-- `mvnw.cmd` : script pour Windows.
-- `.mvn/wrapper/maven-wrapper.properties` : configuration du Wrapper.
-
-### Commandes de compilation
-
-Sous Git Bash, Linux ou macOS :
-
-```bash
-./mvnw clean compile
-```
-
-Sous Windows (CMD) :
-
-```cmd
-mvnw.cmd clean compile
-```
-
-### Construction du fichier JAR
-
-```bash
-./mvnw clean package
-```
-
-Le fichier JAR généré est disponible dans le dossier `target/`.
-
-### Vérification de la version de Maven
-
-```bash
-./mvnw -version
-```
-
-Une construction réussie se termine par le message `BUILD SUCCESS`.
+Le projet utilise Apache Maven via Maven Wrapper. Sous Windows, construisez puis lancez la version 1.1.0 avec les commandes des sections 7 et 8. Pour les scripts Unix, utilisez `./mvnw clean package`, puis `java -jar target/taskflow-1.1.0.jar`.
