@@ -4,41 +4,47 @@
 
 Ce document décrit une **proposition d'architecture à valider par les cinq membres**. Il accompagne la section 7 (collaboration Git/GitHub) et la section 8.1 (code compréhensible et exécutable) de l'énoncé INF1763. Le document `docs/architecture.md` est recommandé, mais n'est pas un livrable explicitement imposé.
 
-L'application est développée en Java 17+ en ligne de commande. Elle gère des tâches identifiées par un entier positif, avec titre obligatoire, priorité, échéance facultative et statut.
+L'application est développée en Java 17+ en ligne de commande. Elle est construite avec Apache Maven (Maven Wrapper intégré) et peut être livrée sous forme de JAR exécutable. Elle gère des tâches identifiées par un entier positif, avec titre obligatoire, priorité, échéance facultative et statut.
 
 ## 2. Arborescence
 
 INF1763_TaskFlow_Project/
 │
 ├── src/
-│   └── taskflow/
-│       │
-│       ├── Main.java
-│       │
-│       ├── modele/
-│       │   ├── Tache.java
-│       │   ├── Priorite.java
-│       │   └── Statut.java
-│       │
-│       ├── service/
-│       │   ├── GestionTaches.java
-│       │   └── GestionTachesImpl.java
-│       │
-│       ├── stockage/
-│       │   ├── FormatTaches.java
-│       │   ├── SauvegardeTaches.java
-│       │   └── ChargementTaches.java
-│       │
-│       └── console/
-│           └── MenuConsole.java
+│   └── main/
+│       ├── java/
+│       │   └── taskflow/
+│       │       ├── Main.java
+│       │       ├── modele/
+│       │       │   ├── Tache.java
+│       │       │   ├── Priorite.java
+│       │       │   └── Statut.java
+│       │       ├── service/
+│       │       │   ├── GestionTaches.java
+│       │       │   └── GestionTachesImpl.java
+│       │       ├── stockage/
+│       │       │   ├── FormatTaches.java
+│       │       │   ├── SauvegardeTaches.java
+│       │       │   └── ChargementTaches.java
+│       │       ├── export/
+│       │       │   └── ExcelExporter.java
+│       │       └── console/
+│       │           └── MenuConsole.java
+│       └── resources/
 │
-├── docs/
-│   ├── organisation.md
-│   ├── regles-collaboration.md
-│   └── architecture.md
-│
+├── ├── Docs/
+│   ├── Organisation.md
+│   ├── Règles de collaboration.md
+│   ├── Architecture.md
+│   ├── iteration-1.md
+│   ├── iteration-2.md
+│   ├── tests-intégration.md
+│   └── verification.md
 ├── data/
-│
+├── .mvn/wrapper/
+├── mvnw
+├── mvnw.cmd
+├── pom.xml
 ├── README.md
 └── .gitignore
 
@@ -56,6 +62,7 @@ INF1763_TaskFlow_Project/
 | `ChargementTaches`  | Lecture et validation au démarrage               |
 | `MenuConsole`       | Menus, saisies et messages utilisateur           |
 | `Main`              | Initialisation, chargement, arrêt en cas d'erreur|
+| `ExcelExporter`     | Exportation des tâches vers un fichier `.xlsx`   |
 
 ## 4. Modèle de données
 
@@ -72,12 +79,14 @@ Tache ajouterTache(String titre, Priorite priorite, LocalDate echeance);
 List<Tache> obtenirToutesLesTaches();
 Tache trouverParId(int id);
 boolean terminerTache(int id);
+boolean supprimerEcheance(int id);
 void modifierPriorite(int id, Priorite priorite);
 void modifierEcheance(int id, LocalDate echeance);
 void remplacerToutes(List<Tache> taches);
+void ajouterEcheance(int id, LocalDate echeance);
 ```
 
-Les membres doivent valider ces signatures **avant** de développer sur des branches séparées. Les erreurs de saisie sont signalées sans modifier les données déjà valides.
+Ces signatures sont celles de l'interface implémentée par `GestionTachesImpl` et utilisée par `MenuConsole`. Les erreurs de saisie sont signalées sans modifier les données déjà valides.
 
 ## 6. Sauvegarde et rechargement
 
@@ -114,6 +123,8 @@ Cette répartition est à confirmer. Le fichier `MenuConsole.java` et la classe 
 - La version initiale fournie est une **base technique proposée** ; l'équipe doit la relire, l'adapter et produire ses propres contributions Git et Pull Requests.
 - Le programme ne sauvegarde pas automatiquement à la fermeture : il demande à l'utilisateur s'il souhaite sauvegarder avant de quitter. Une réponse affirmative déclenche la sauvegarde; une réponse négative quitte sans sauvegarder. En cas d'échec, la fermeture est annulée.
 - Des programmes de vérification autonomes couvrent notamment l'absence de fichier, les fichiers invalides et l'échec de sauvegarde. Les résultats des scénarios de vérification, y compris les contrôles manuels, sont consignés dans `Docs/verification.md`.
+- Construction : `./mvnw clean package` produit un JAR exécutable (`target/taskflow-1.1.0-SNAPSHOT.jar`) qui inclut ses dépendances (Apache POI, SLF4J). Il se lance avec `java -jar`. La procédure complète est dans `README.md`.
+- L'exportation Excel est vérifiée manuellement : extension `.xlsx`, cinq colonnes, toutes les tâches, échéance absente (cellule vide), liste vide et fichier déjà ouvert. Les résultats sont consignés dans `Docs/verification.md`.
 
 ## 9. Rôle des fichiers
 
@@ -129,3 +140,4 @@ Cette répartition est à confirmer. Le fichier `MenuConsole.java` et la classe 
 | `SauvegardeTaches.java`  | Sauvegarder les tâches                     |
 | `ChargementTaches.java`  | Recharger les tâches                       |
 | `MenuConsole.java`       | Afficher le menu et gérer les saisies      |
+| `ExcelExporter.java`     | Exporter les tâches vers Excel (.xlsx)     |
