@@ -293,41 +293,100 @@ public class MenuConsole {
     }
  
     private void exporterExcel() {
- 
-        String nom = demander("Nom du fichier Excel [taches.xlsx] : ");
- 
+
+        String nom = demander(
+            "Nom du fichier Excel [taches.xlsx] : "
+        );
+
         if (nom.isEmpty()) {
             nom = "taches.xlsx";
         }
- 
-        File destination = new File(nom);
- 
+
         try {
-            List<Tache> taches = gestion.obtenirToutesLesTaches();
- 
+            File destination = new File(nom);
+
+            List<Tache> taches =
+                gestion.obtenirToutesLesTaches();
+
             File fichierExporte =
-                new ExcelExporter().exporter(taches, destination);
- 
+                new ExcelExporter().exporter(
+                    taches,
+                    destination
+                );
+
             LOGGER.info(
                 "Export Excel réussi : {} tâche(s).",
                 taches.size()
             );
- 
+
             System.out.println(
                 "Export réussi : " + taches.size()
                 + " tâche(s) dans "
                 + fichierExporte.getAbsolutePath()
+            );
+        } catch (java.nio.file.InvalidPathException e) {
+            LOGGER.error(
+                "Échec de l'export Excel : chemin invalide."
+            );
+
+            System.out.println(
+                "ERREUR : le chemin de destination est invalide."
+            );
+
+            System.out.println(
+                "Vérifiez le nom du fichier et réessayez."
+            );
+        } catch (java.nio.file.AccessDeniedException e) {
+            LOGGER.error(
+                "Échec de l'export Excel : accès refusé."
+            );
+
+            System.out.println(
+                "ERREUR : accès au fichier refusé."
+            );
+
+            System.out.println(
+                "Vérifiez les permissions d'écriture "
+                + "et assurez-vous que le fichier "
+                + "n'est pas ouvert dans Excel."
             );
         } catch (IOException e) {
             LOGGER.error(
                 "Échec de l'export Excel. Type d'erreur : {}",
                 e.getClass().getSimpleName()
             );
- 
-            System.out.println("ERREUR : l'export a échoué.");
-            System.out.println("Détail : " + e.getMessage());
+
             System.out.println(
-                "Vérifiez que le fichier n'est pas ouvert dans Excel."
+                "ERREUR : l'export a échoué."
+            );
+
+            System.out.println(
+                "Détail : " + e.getMessage()
+            );
+
+            System.out.println(
+                "Vérifiez le chemin de destination, "
+                + "les permissions d'écriture et assurez-vous "
+                + "que le fichier n'est pas ouvert dans Excel."
+            );
+        } catch (SecurityException e) {
+            LOGGER.error(
+                "Échec de l'export Excel : accès non autorisé."
+            );
+
+            System.out.println(
+                "ERREUR : vous ne disposez pas "
+                + "des autorisations nécessaires."
+            );
+        } catch (RuntimeException e) {
+            LOGGER.error(
+                "Échec inattendu de l'export Excel. Type : {}",
+                e.getClass().getSimpleName()
+            );
+
+            System.out.println(
+                "ERREUR : une erreur inattendue "
+                + "est survenue pendant l'exportation."
             );
         }
     }
@@ -436,14 +495,14 @@ public class MenuConsole {
                 }
             } catch (IllegalArgumentException e) {
                 if (e.getMessage() != null
-&& e.getMessage().startsWith(
+                    && e.getMessage().startsWith(
                         "Identifiant inconnu:"
                     )) {
                     LOGGER.warn(
                         "Identifiant de tâche inconnu."
                     );
                 } else if (e.getMessage() != null
-&& e.getMessage().startsWith(
+                    && e.getMessage().startsWith(
                         "Identifiant inconnu :"
                     )) {
                     LOGGER.warn(
