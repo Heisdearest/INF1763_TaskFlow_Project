@@ -113,4 +113,117 @@ Aucune nouvelle dépendance Maven n'a été ajoutée pour TF-17. Les bibliothèq
 ### Conclusion
 
 Les modifications apportées permettent de gérer les erreurs d'exportation Excel sans interrompre brutalement l'application. L'utilisateur est informé de l'échec de l'opération et peut continuer à utiliser les autres fonctionnalités de TaskFlow.
- 
+
+## Analyse et gestion des dépendances Maven — MP2-09
+
+### Responsable
+
+Membre 2.
+
+### Objectif
+
+Analyser les dépendances Maven du projet TaskFlow, identifier les dépendances directes et transitives, vérifier les conflits de versions et résoudre l'avertissement Log4j2 généré par Apache POI.
+
+### Commandes utilisées
+
+- `./mvnw.cmd dependency:tree`
+- `./mvnw.cmd dependency:tree "-Dverbose"`
+- `./mvnw.cmd clean package`
+
+### 1. Dépendances directes
+
+Après la correction, le projet contient quatre dépendances directes.
+
+| Dépendance | Version | Scope | Rôle |
+|---|---|---|---|
+| slf4j-api | 2.0.17 | compile | Interface de journalisation |
+| logback-classic | 1.5.18 | runtime | Implémentation de la journalisation |
+| poi-ooxml | 5.2.5 | compile | Exportation des fichiers Excel |
+| log4j-to-slf4j | 2.21.1 | runtime | Redirection des messages Log4j2 vers SLF4J |
+
+### 2. Dépendances transitives
+
+Les dépendances transitives sont automatiquement récupérées par Maven à partir des dépendances directes.
+
+| Dépendance | Version | Scope | Rôle |
+|---|---|---|---|
+| logback-core | 1.5.18 | runtime | Fonctionnement interne de Logback |
+| poi | 5.2.5 | compile | Manipulation des documents Office |
+| poi-ooxml-lite | 5.2.5 | compile | Schémas OOXML |
+| commons-codec | 1.16.0 | compile | Encodage et décodage |
+| commons-math3 | 3.6.1 | compile | Opérations mathématiques |
+| commons-io | 2.15.0 | compile | Gestion des entrées-sorties |
+| SparseBitSet | 1.3 | compile | Gestion optimisée des ensembles de bits |
+| xmlbeans | 5.2.0 | compile | Manipulation des données XML |
+| commons-compress | 1.25.0 | compile | Compression et décompression |
+| curvesapi | 1.08 | compile | Gestion des courbes graphiques |
+| log4j-api | 2.21.1 | compile | Interface de journalisation Log4j2 |
+| commons-collections4 | 4.4 | compile | Manipulation des collections Java |
+
+Le projet contient donc quatre dépendances directes et douze dépendances transitives distinctes, soit seize dépendances retenues.
+
+### 3. Rôle de SLF4J
+
+SLF4J fournit une interface commune de journalisation qui permet de séparer le code de l'application de l'implémentation du système de journalisation.
+
+TaskFlow utilise SLF4J pour produire les messages INFO, WARN et ERROR. Logback assure leur enregistrement dans le fichier `logs/taskflow.log`.
+
+Cette séparation facilite la maintenance et limite le couplage entre l'application et le système de journalisation.
+
+### 4. Problème identifié
+
+Lors de l'exportation Excel avec Apache POI, l'avertissement suivant apparaissait dans la console :
+
+`ERROR StatusLogger Log4j2 could not find a logging implementation.`
+
+Apache POI utilise l'interface Log4j2, tandis que TaskFlow utilise SLF4J et Logback.
+
+L'absence d'un mécanisme de redirection entre ces systèmes provoquait cet avertissement.
+
+### 5. Solution apportée
+
+La dépendance `log4j-to-slf4j`, version 2.21.1, a été ajoutée au fichier `pom.xml` avec le scope runtime.
+
+Cette dépendance redirige les messages Log4j2 vers SLF4J, puis vers Logback.
+
+La version 2.21.1 a été choisie afin de correspondre à la version de `log4j-api` présente dans l'arbre des dépendances.
+
+Aucune implémentation Log4j2 supplémentaire n'a été ajoutée.
+
+### 6. Gestion des conflits de versions
+
+L'analyse détaillée de l'arbre des dépendances a révélé un conflit entre deux versions de SLF4J :
+
+- Version 1.7.36 demandée par log4j-to-slf4j.
+- Version 2.0.17 déclarée directement dans TaskFlow.
+
+Maven a retenu la version 2.0.17 et écarté la version 1.7.36.
+
+Les dépendances identiques présentes plusieurs fois dans l'arbre sont également éliminées par Maven.
+
+Les tests fonctionnels effectués après cette résolution ont confirmé le fonctionnement de l'application et de l'exportation Excel.
+
+### 7. Résultats des vérifications
+
+| Vérification | Résultat |
+|---|---|
+| Génération de l'arbre des dépendances | Réussi |
+| Identification des dépendances directes | Réussi |
+| Identification des dépendances transitives | Réussi |
+| Résolution du conflit de versions SLF4J | Réussi |
+| Compilation Maven | BUILD SUCCESS |
+| Exécution du fichier JAR | Réussi |
+| Exportation Excel | Réussi |
+| Suppression de l'avertissement Log4j2 | Réussi |
+| Journalisation dans taskflow.log | Réussi |
+| Tests de non-régression PowerShell | Réussi — 10/10 |
+| Tests de non-régression Bash | Réussi — 10/10 |
+| Compatibilité des anciennes données | Réussi — Compatibilité validée |
+
+### 8. Conclusion
+
+L'analyse des dépendances Maven a permis de mieux comprendre les bibliothèques utilisées par TaskFlow et leurs relations.
+
+L'ajout du pont log4j-to-slf4j a permis de supprimer l'avertissement Log4j2 tout en conservant SLF4J et Logback comme système central de journalisation.
+
+La compilation et les tests fonctionnels ont confirmé le bon fonctionnement de cette solution.
