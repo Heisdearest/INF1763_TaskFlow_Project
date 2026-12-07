@@ -19,6 +19,7 @@ import java.time.format.ResolverStyle;
 import java.util.List;
 import java.util.Locale;
 import java.util.Scanner;
+import java.nio.file.Files;
  
 public class MenuConsole {
  
@@ -34,11 +35,21 @@ public class MenuConsole {
  
     private final GestionTaches gestion;
     private final Path fichier;
+    private final Path dossierExports;
     private final Scanner scanner = new Scanner(System.in);
  
     public MenuConsole(GestionTaches gestion, Path fichier) {
+        this(gestion, fichier, Path.of("."));
+    }
+
+    public MenuConsole(
+        GestionTaches gestion,
+        Path fichier,
+        Path dossierExports
+    ) {
         this.gestion = gestion;
         this.fichier = fichier;
+        this.dossierExports = dossierExports;
     }
  
     private boolean afficherMessageSiListeVide(List<Tache> liste) {
@@ -303,7 +314,13 @@ public class MenuConsole {
         }
 
         try {
-            File destination = new File(nom);
+            Path cheminDestination = dossierExports.resolve(nom);
+
+            Files.createDirectories(
+                cheminDestination.toAbsolutePath().getParent()
+            );
+
+            File destination = cheminDestination.toFile();
 
             List<Tache> taches =
                 gestion.obtenirToutesLesTaches();
