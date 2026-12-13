@@ -570,3 +570,232 @@ Les scripts PowerShell et Bash ont été exécutés afin de vérifier les foncti
 Les tests observés confirment le fonctionnement de l'exportation normale, la gestion d'un fichier Excel verrouillé et la reprise de l'exportation après son déverrouillage.
 
 La validation complète de TF-17 nécessite la confirmation des derniers résultats de vérification.
+
+## MP3-04 — Tests automatisés de configuration
+
+### Objectif
+
+Vérifier le fonctionnement du système de configuration de TaskFlow à l'aide de tests unitaires JUnit 5 et mesurer la couverture du code avec JaCoCo.
+
+### Travail réalisé
+
+Une classe `ConfigurationTest.java` a été créée afin de vérifier :
+
+- Le chargement des environnements dev, test et prod.
+- L'utilisation des valeurs par défaut.
+- La gestion des environnements invalides.
+- La personnalisation des chemins de sauvegarde et d'exportation.
+- L'ordre de priorité des sources de configuration.
+- La gestion des propriétés manquantes ou invalides.
+- La validation de la clé des rapports.
+- La gestion des paramètres nuls et des espaces.
+
+Les tests utilisent des données fictives afin de ne pas dépendre de la configuration réelle de l'ordinateur.
+
+### Résultats de la couverture JaCoCo
+
+| Indicateur | Résultat |
+|---|---:|
+| Couverture des instructions | 88 % |
+| Couverture des branches | 92 % |
+| Lignes couvertes | 44/50 |
+| Méthodes couvertes | 9/10 |
+| Couverture du constructeur | 100 % |
+| Couverture de la méthode resoudre() | 100 % |
+
+### Tests de non-régression
+
+| Vérification | Résultat |
+|---|---|
+| Tests automatisés JUnit | Réussis |
+| Construction Maven | BUILD SUCCESS |
+| Scénarios PowerShell | 10/10 |
+| Scénarios Bash | 10/10 |
+| Compatibilité des anciennes sauvegardes | Validée |
+
+### Conclusion
+
+Les tests réalisés permettent de vérifier les principales règles de configuration de TaskFlow. Les résultats obtenus montrent une couverture satisfaisante du code et confirment la conservation des fonctionnalités existantes.
+
+Les parties non couvertes concernent principalement le chargement depuis l'environnement réel et certaines situations d'erreur liées aux ressources.
+
+Responsable : Membre 2.
+
+## MP3-11 — Vérification de la couverture et non-régression
+
+### 1. Objectif
+
+Améliorer la couverture des tests automatisés de TaskFlow et vérifier
+que les modifications apportées durant le mini-projet 3 ne provoquent
+pas de régression dans les fonctionnalités existantes.
+
+### 2. Travail réalisé
+
+- Analyse du rapport de couverture JaCoCo.
+- Identification des classes insuffisamment couvertes.
+- Création de la classe `MenuConsoleTest.java`.
+- Création de la classe `MainTest.java`.
+- Simulation des interactions avec le menu console.
+- Vérification du démarrage et de la fermeture de l'application.
+- Vérification du chargement et de la sauvegarde des tâches.
+- Utilisation de dossiers temporaires pour isoler les données de test.
+- Exécution des tests automatisés avec JUnit 5 et Maven.
+- Amélioration de la couverture des tests de configuration.
+- Exécution des scénarios de non-régression.
+- Adaptation du script de compatibilité à la configuration externalisée.
+- Vérification de la compatibilité des anciennes sauvegardes au format TF1.
+- Génération du rapport final JaCoCo.
+- Vérification de la construction du JAR exécutable.
+
+### 3. Résultats de la couverture JaCoCo
+
+| Package | Instructions avant | Instructions après | Branches avant | Branches après |
+|---|---:|---:|---:|---:|
+| taskflow.stockage | 67 % | 67 % | 81 % | 81 % |
+| taskflow.console | 0 % | 83 % | 0 % | 93 % |
+| taskflow | 0 % | 50 % | N/A | N/A |
+| taskflow.export | 91 % | 91 % | 90 % | 90 % |
+| taskflow.configuration | 88 % | 92 % | 92 % | 92 % |
+| taskflow.service | 97 % | 97 % | 94 % | 94 % |
+| taskflow.modele | 100 % | 100 % | 100 % | 100 % |
+| **Total** | **55 %** | **82 %** | **64 %** | **91 %** |
+
+### 4. Bilan de la couverture
+
+| Indicateur | Avant | Après |
+|---|---:|---:|
+| Instructions couvertes | 1 210/2 192 | 1 813/2 192 |
+| Branches couvertes | 130/203 | 185/203 |
+| Lignes couvertes | 328/656 | 531/656 |
+| Méthodes couvertes | 42/76 | 64/76 |
+| Classes couvertes | 10/15 | 12/15 |
+
+La couverture globale des instructions est passée de 55 % à 82 %,
+soit une progression de 27 points de pourcentage.
+
+La couverture globale des branches est passée de 64 % à 91 %,
+soit également une progression de 27 points de pourcentage.
+
+Les améliorations concernent principalement le menu console,
+la classe Main et la configuration de l'application.
+
+### 5. Résultats des tests automatisés JUnit
+
+Les tests automatisés ont été exécutés à l'aide de la commande :
+
+`.\mvnw.cmd clean verify`
+
+| Classe de test | Tests réussis | Échecs | Erreurs | Ignorés |
+|---|---:|---:|---:|---:|
+| ConfigurationTest | 27 | 0 | 0 | 0 |
+| MenuConsoleTest | 23 | 0 | 0 | 0 |
+| ExcelExporterTest | 12 | 0 | 0 | 0 |
+| MainTest | 6 | 0 | 0 | 0 |
+| TacheTest | 28 | 0 | 0 | 0 |
+| GestionTachesImplTest | 39 | 0 | 0 | 0 |
+| ValidateurTachesTest | 22 | 0 | 0 | 0 |
+| ChargementTachesTest | 12 | 0 | 0 | 0 |
+| FormatTachesTest | 12 | 0 | 0 | 0 |
+| SauvegardeTachesTest | 10 | 0 | 0 | 0 |
+| **Total** | **191** | **0** | **0** | **0** |
+
+Les 191 tests automatisés ont été exécutés avec succès,
+sans échec, sans erreur et sans test ignoré.
+
+La construction Maven s'est terminée avec le message
+`BUILD SUCCESS`.
+
+### 6. Tests de non-régression
+
+Les scénarios de vérification issus des mini-projets précédents
+ont été réutilisés afin de vérifier la stabilité des fonctionnalités
+existantes de TaskFlow.
+
+| Vérification | Résultat | État |
+|---|---|---|
+| Tests automatisés JUnit | 191/191 réussis | Validé |
+| Construction Maven clean verify | BUILD SUCCESS | Validé |
+| Scénarios PowerShell | 10/10 réussis | Validé |
+| Scénarios Bash | Résultat non communiqué | En attente |
+| Compatibilité des anciennes sauvegardes | COMPATIBILITE VALIDEE | Validé |
+| Génération du JAR exécutable | Réussie | Validé |
+| Génération du rapport JaCoCo | Réussie | Validé |
+
+#### 6.1. Résultats des scénarios PowerShell
+
+| Scénario | Résultat |
+|---|---|
+| S01 — Ajouter une tâche | Réussi |
+| S02 — Afficher les tâches | Réussi |
+| S03 — Terminer une tâche | Réussi |
+| S04 — Modifier la priorité | Réussi |
+| S05 — Gérer une échéance | Réussi |
+| S06 — Supprimer une échéance | Réussi |
+| S07 — Sauvegarder les tâches | Réussi |
+| S08 — Recharger les tâches | Réussi |
+| S09 — Fichier absent | Réussi |
+| S10 — Saisie invalide | Réussi |
+| **Total** | **10/10** |
+
+Aucune régression n'a été détectée lors de l'exécution
+des dix scénarios PowerShell.
+
+#### 6.2. Compatibilité des anciennes sauvegardes
+
+Le script `verification/verifier-compatibilite.ps1` a été exécuté
+afin de vérifier la compatibilité des anciennes sauvegardes.
+
+Les vérifications ont porté sur :
+
+- L'intégrité du fichier de référence.
+- La reconnaissance du format TF1.
+- Le chargement des anciennes tâches.
+- La conservation des données après consultation.
+- L'ajout et la sauvegarde d'une nouvelle tâche.
+- La conservation des anciennes tâches.
+- Le rechargement des tâches après sauvegarde.
+- L'intégrité du fichier de référence après les tests.
+
+Après adaptation du script à la configuration externalisée,
+le test de compatibilité a été validé.
+
+### 7. Difficultés rencontrées et solutions
+
+| Difficulté rencontrée | Solution apportée |
+|---|---|
+| Affichage des anciens résultats dans le rapport JaCoCo. | Reconstruction complète du projet avec Maven et régénération du rapport. |
+| Faible couverture de la classe MenuConsole. | Création de tests simulant les interactions avec le menu console. |
+| Absence de couverture de la classe Main. | Création de tests de démarrage et de fermeture de l'application. |
+| Risque d'interruption de Maven par System.exit(1). | Limitation des tests directs de Main aux situations normales d'exécution. |
+| Échec du script de compatibilité après l'intégration de la configuration externalisée. | Définition d'un environnement de test et d'une clé fictive dans le script. |
+| Risque de modification des variables d'environnement personnelles. | Conservation et restauration des variables initiales après les tests. |
+| Suppression du rapport JaCoCo lors de l'exécution des scripts de vérification. | Régénération du rapport avec la commande Maven clean verify. |
+
+### 8. Conclusion
+
+L'ajout des tests de MenuConsole et de Main, ainsi que
+l'amélioration des tests de configuration, ont permis
+d'augmenter la couverture du code de TaskFlow.
+
+La couverture globale atteint désormais 82 % pour les
+instructions et 91 % pour les branches.
+
+Les 191 tests automatisés et les dix scénarios PowerShell
+ont été exécutés avec succès. La compatibilité des anciennes
+sauvegardes au format TF1 a également été validée.
+
+Les anciennes classes de tests manuels ont été conservées
+dans le calcul de la couverture afin de ne pas augmenter
+artificiellement les résultats.
+
+La construction Maven et la génération du JAR exécutable
+ont été réalisées avec succès.
+
+Les vérifications effectuées montrent une amélioration de
+la qualité du code et une conservation des fonctionnalités
+existantes. La validation complète de la non-régression
+reste conditionnée au résultat des scénarios Bash.
+
+**Responsable :** Membre 2.
+
+**Date de vérification :** 13 décembre 2026.

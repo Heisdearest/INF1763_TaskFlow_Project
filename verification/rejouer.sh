@@ -120,7 +120,7 @@ for scenario in "$scenarios"/S*.txt; do
     # 8. Preparer les donnees initiales
     fixture="$donnees/$id-taches.tf1"
  
-    if [ "$id" != "S07" ] && [ -f "$fixture" ]; then
+    if [ -f "$fixture" ]; then
  
         mkdir -p "$dossierTest/data"
  
@@ -140,6 +140,8 @@ for scenario in "$scenarios"/S*.txt; do
         cd "$dossierTest"
  
         java -Dfile.encoding=UTF-8 \
+            -Drapports.cle=cle-fictive-test \
+            -Drapports.url=https://example.invalid \
             -cp "$classpath" taskflow.Main \
 < "$scenario" > "$sortie" 2>&1
     ); then

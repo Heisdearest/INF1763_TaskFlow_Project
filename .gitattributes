@@ -1,0 +1,2 @@
+verification/*.sh text eol=lf
+mvnw text eol=lf
