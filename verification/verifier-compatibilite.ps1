@@ -1,5 +1,15 @@
 $ErrorActionPreference = "Stop"
 
+# Conserver les variables d'environnement initiales
+$ancienEnv = $env:APP_ENV
+$ancienneCle = $env:RAPPORTS_CLE
+$ancienChemin = $env:TASKFLOW_DONNEES
+
+# Configuration isolee pour les tests
+$env:APP_ENV = "test"
+$env:RAPPORTS_CLE = "cle-fictive-test"
+$env:TASKFLOW_DONNEES = "data/taches.tf1"
+
 $racine = Split-Path -Parent $PSScriptRoot
 $reference = Join-Path $PSScriptRoot "donnees/S08-taches.tf1"
 $test = Join-Path $env:TEMP (
@@ -139,6 +149,11 @@ try {
 }
 finally {
     Pop-Location
+
+    # Restaurer les variables d'environnement initiales
+    $env:APP_ENV = $ancienEnv
+    $env:RAPPORTS_CLE = $ancienneCle
+    $env:TASKFLOW_DONNEES = $ancienChemin
 
     if (Test-Path $test) {
         Remove-Item $test -Recurse -Force

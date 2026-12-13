@@ -102,7 +102,7 @@ try {
         Push-Location $dossierTest
 
         try {
-            cmd.exe /d /c "java -Dfile.encoding=UTF-8 -cp `"$classpath`" taskflow.Main < `"$($scenario.FullName)`" > `"$sortie`" 2>&1"
+            cmd.exe /d /c "java -Dfile.encoding=UTF-8 -Drapports.cle=cle-fictive-test -Drapports.url=https://example.invalid -cp `"$classpath`" taskflow.Main < `"$($scenario.FullName)`" > `"$sortie`" 2>&1"
 
             $codeSortie = $LASTEXITCODE
         }
