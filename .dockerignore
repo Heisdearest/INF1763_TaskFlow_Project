@@ -1,0 +1,11 @@
+
+# Exclure tous les fichiers par défaut
+**
+
+# Autoriser le Dockerfile
+!Dockerfile
+
+# Autoriser uniquement les JAR TaskFlow
+!target/
+target/**
+!target/taskflow-*.jar
