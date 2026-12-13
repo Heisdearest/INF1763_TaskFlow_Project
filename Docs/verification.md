@@ -570,3 +570,53 @@ Les scripts PowerShell et Bash ont été exécutés afin de vérifier les foncti
 Les tests observés confirment le fonctionnement de l'exportation normale, la gestion d'un fichier Excel verrouillé et la reprise de l'exportation après son déverrouillage.
 
 La validation complète de TF-17 nécessite la confirmation des derniers résultats de vérification.
+
+## MP3-04 — Tests automatisés de configuration
+
+### Objectif
+
+Vérifier le fonctionnement du système de configuration de TaskFlow à l'aide de tests unitaires JUnit 5 et mesurer la couverture du code avec JaCoCo.
+
+### Travail réalisé
+
+Une classe `ConfigurationTest.java` a été créée afin de vérifier :
+
+- Le chargement des environnements dev, test et prod.
+- L'utilisation des valeurs par défaut.
+- La gestion des environnements invalides.
+- La personnalisation des chemins de sauvegarde et d'exportation.
+- L'ordre de priorité des sources de configuration.
+- La gestion des propriétés manquantes ou invalides.
+- La validation de la clé des rapports.
+- La gestion des paramètres nuls et des espaces.
+
+Les tests utilisent des données fictives afin de ne pas dépendre de la configuration réelle de l'ordinateur.
+
+### Résultats de la couverture JaCoCo
+
+| Indicateur | Résultat |
+|---|---:|
+| Couverture des instructions | 88 % |
+| Couverture des branches | 92 % |
+| Lignes couvertes | 44/50 |
+| Méthodes couvertes | 9/10 |
+| Couverture du constructeur | 100 % |
+| Couverture de la méthode resoudre() | 100 % |
+
+### Tests de non-régression
+
+| Vérification | Résultat |
+|---|---|
+| Tests automatisés JUnit | Réussis |
+| Construction Maven | BUILD SUCCESS |
+| Scénarios PowerShell | 10/10 |
+| Scénarios Bash | 10/10 |
+| Compatibilité des anciennes sauvegardes | Validée |
+
+### Conclusion
+
+Les tests réalisés permettent de vérifier les principales règles de configuration de TaskFlow. Les résultats obtenus montrent une couverture satisfaisante du code et confirment la conservation des fonctionnalités existantes.
+
+Les parties non couvertes concernent principalement le chargement depuis l'environnement réel et certaines situations d'erreur liées aux ressources.
+
+Responsable : Membre 2.
