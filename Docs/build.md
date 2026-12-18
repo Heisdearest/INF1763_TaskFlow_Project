@@ -237,3 +237,280 @@ L'analyse des dépendances Maven a permis de mieux comprendre les bibliothèques
 L'ajout du pont log4j-to-slf4j a permis de supprimer l'avertissement Log4j2 tout en conservant SLF4J et Logback comme système central de journalisation.
 
 La compilation et les tests fonctionnels ont confirmé le bon fonctionnement de cette solution.
+---
+
+# Mini-projet 3 — Construction et vérification
+
+## 1. Environnement de construction
+
+TaskFlow utilise Maven Wrapper pour garantir la reproductibilité
+de la construction du projet.
+
+| Outil | Version |
+|---|---|
+| Java | 17 ou supérieure |
+| Maven | 3.9.16 |
+| Maven Enforcer | 3.5.0 |
+| Maven Compiler | 3.13.0 |
+| Maven Shade | 3.5.1 |
+| Maven Surefire | 3.5.2 |
+| JUnit | 5.11.4 |
+| JaCoCo | 0.8.12 |
+
+L'utilisation de Maven Wrapper garantit la version de Maven
+attendue par le projet.
+
+## 2. Actualisation des dépendances Maven
+
+Le mini-projet 3 introduit JUnit 5 pour les tests automatisés.
+
+| Dépendance | Version | Scope |
+|---|---|---|
+| slf4j-api | 2.0.17 | compile |
+| logback-classic | 1.5.18 | runtime |
+| poi-ooxml | 5.2.5 | compile |
+| log4j-to-slf4j | 2.21.1 | runtime |
+| junit-jupiter | 5.11.4 | test |
+
+Le projet contient désormais cinq dépendances directes déclarées
+dans le fichier pom.xml.
+
+JUnit est utilisé uniquement pendant les tests et ne constitue
+pas une dépendance nécessaire à l'exécution de l'application.
+
+Pour consulter l'arbre actualisé des dépendances :
+
+```powershell
+.\mvnw.cmd dependency:tree
+```
+
+Pour consulter les détails de résolution des dépendances :
+
+```powershell
+.\mvnw.cmd dependency:tree "-Dverbose"
+```
+
+## 3. Plugins de vérification
+
+### Maven Surefire
+
+Maven Surefire permet d'exécuter automatiquement les tests
+JUnit pendant la phase test du cycle de construction Maven.
+
+### JaCoCo
+
+JaCoCo permet de mesurer la couverture du code par les tests.
+
+Le plugin est configuré pour initialiser son agent avant
+l'exécution des tests et générer le rapport pendant la phase verify.
+
+### Maven Shade
+
+Maven Shade permet de produire un JAR exécutable contenant
+les dépendances nécessaires au fonctionnement de TaskFlow.
+
+La classe principale est taskflow.Main.
+
+## 4. Commandes de construction
+
+### Windows PowerShell
+
+```powershell
+.\mvnw.cmd clean compile
+.\mvnw.cmd test
+.\mvnw.cmd clean package
+.\mvnw.cmd clean verify
+```
+
+### Linux ou Git Bash
+
+```bash
+./mvnw clean compile
+./mvnw test
+./mvnw clean package
+./mvnw clean verify
+```
+
+| Commande | Rôle |
+|---|---|
+| clean | Supprimer les fichiers générés précédemment |
+| compile | Compiler le code source |
+| test | Exécuter les tests automatisés |
+| package | Construire le JAR exécutable |
+| verify | Effectuer les vérifications et générer le rapport JaCoCo |
+
+Une construction réussie se termine par BUILD SUCCESS.
+
+## 5. Configuration externalisée
+
+TaskFlow dispose de trois environnements :
+
+- dev : développement.
+- test : tests.
+- prod : production.
+
+L'environnement par défaut est dev.
+
+Les fichiers de configuration sont situés dans
+src/main/resources/.
+
+- application.properties
+- application-dev.properties
+- application-test.properties
+- application-prod.properties
+
+### Variables d'environnement
+
+| Variable | Description |
+|---|---|
+| APP_ENV | Environnement sélectionné |
+| TASKFLOW_DONNEES | Chemin du fichier de sauvegarde |
+| TASKFLOW_EXPORTS | Répertoire des exportations |
+| RAPPORTS_URL | Adresse du service de rapports |
+| RAPPORTS_CLE | Clé obligatoire du service de rapports |
+
+### Ordre de résolution
+
+1. Propriétés système Java (-D).
+2. Variables d'environnement.
+3. Propriétés de l'environnement sélectionné.
+4. Propriétés communes.
+
+Les informations sensibles ne doivent pas être enregistrées
+dans le code source ni dans le dépôt Git.
+
+## 6. Exécution du JAR
+
+Avec la version actuellement déclarée dans pom.xml :
+
+```powershell
+$env:APP_ENV = "dev"
+$env:RAPPORTS_CLE = "cle-fictive-dev"
+
+java -jar target/taskflow-1.1.0.jar
+```
+
+La clé utilisée dans cet exemple est fictive.
+
+Le numéro de version du JAR devra correspondre à celui
+retenu lors de la livraison finale.
+
+## 7. Tests automatisés et couverture
+
+Pour exécuter les tests et générer le rapport de couverture :
+
+```powershell
+.\mvnw.cmd clean verify
+```
+
+Pour ouvrir le rapport JaCoCo :
+
+```powershell
+Start-Process .\target\site\jacoco\index.html
+```
+
+### Résultats enregistrés lors de MP3-11
+
+| Indicateur | Résultat |
+|---|---:|
+| Tests exécutés | 191 |
+| Tests réussis | 191 |
+| Tests échoués | 0 |
+| Erreurs | 0 |
+| Tests ignorés | 0 |
+| Couverture des instructions | 82 % |
+| Couverture des branches | 91 % |
+| Construction Maven | BUILD SUCCESS |
+
+Ces résultats correspondent à la campagne de vérification
+du 13 décembre 2026.
+
+## 8. Construction Docker
+
+TaskFlow dispose d'un Dockerfile utilisant l'image
+eclipse-temurin:17-jre-jammy.
+
+Les polices nécessaires à l'exportation Excel avec Apache POI
+sont installées dans l'image.
+
+Le répertoire de travail du conteneur est /app.
+
+### Construction du JAR
+
+```powershell
+.\mvnw.cmd clean package
+```
+
+### Configuration locale
+
+Créer un fichier .env contenant les paramètres nécessaires.
+
+Exemple de développement :
+
+```text
+APP_ENV=dev
+RAPPORTS_CLE=cle-fictive-dev
+```
+
+Le fichier .env contenant des secrets ne doit pas être versionné.
+
+### Construction de l'image
+
+Tant que le fichier pom.xml utilise la version 1.1.0 :
+
+```powershell
+docker compose build --build-arg JAR_FILE=target/taskflow-1.1.0.jar
+```
+
+### Exécution du conteneur
+
+```powershell
+docker compose run --rm taskflow
+```
+
+### Persistance des données
+
+Docker Compose prévoit les éléments suivants :
+
+| Élément | Destination |
+|---|---|
+| Volume taskflow-data | /app/data |
+| Dossier local exports | /app/exports |
+
+Cette configuration permet de conserver les sauvegardes
+et les fichiers exportés après la suppression du conteneur.
+
+## 9. Intégration continue
+
+L'intégration continue doit permettre d'automatiser la
+construction et l'exécution des tests du projet.
+
+La présence et le fonctionnement du workflow GitHub Actions
+devront être confirmés après l'intégration des contributions
+concernées.
+
+## 10. Vérifications avant la livraison finale
+
+- Vérifier la version Java.
+- Vérifier la version Maven Wrapper.
+- Harmoniser la version Maven et le nom du JAR attendu par Docker.
+- Exécuter les tests JUnit.
+- Générer le rapport JaCoCo.
+- Exécuter les scénarios de non-régression.
+- Vérifier la compatibilité des anciennes sauvegardes.
+- Valider la construction et l'exécution Docker.
+- Vérifier le fonctionnement de l'intégration continue.
+- Vérifier l'absence de secrets dans le dépôt Git.
+
+## 11. Conclusion
+
+Le mini-projet 3 améliore la construction et la vérification
+de TaskFlow grâce aux tests automatisés, à la mesure de
+couverture, à la configuration externalisée et à la
+conteneurisation.
+
+Les résultats obtenus lors de MP3-11 confirment le bon
+fonctionnement de la construction Maven et des tests exécutés.
+
+La validation collective finale sera effectuée après
+l'intégration de toutes les contributions.
