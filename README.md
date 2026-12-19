@@ -532,6 +532,28 @@ Docker Compose utilise :
 La validation finale de la conteneurisation doit être
 confirmée après l'intégration des contributions de l'équipe.
 
+### 16.5. Image publiée dans GHCR
+
+À chaque push sur `main`, après la réussite du job `build`,
+le job `publier` du pipeline construit l'image à partir du JAR
+testé et la publie dans GitHub Container Registry :
+
+```text
+ghcr.io/heisdearest/taskflow
+```
+
+Chaque image reçoit les étiquettes `sha-<commit>` (traçable),
+la version Maven et `latest`.
+
+```bash
+docker pull ghcr.io/heisdearest/taskflow:latest
+docker run -it --rm -e APP_ENV=prod -e RAPPORTS_CLE="$RAPPORTS_CLE" \
+  -v taskflow-data:/app/data ghcr.io/heisdearest/taskflow:latest
+```
+
+Le mécanisme de publication et le retour arrière sont décrits
+dans [livraison.md](./Docs/livraison.md).
+
 ## 17. Organisation du développement
 
 Le développement de TaskFlow repose sur une démarche
@@ -571,6 +593,8 @@ Les documents techniques sont regroupés dans le dossier
 | [verification-build.md](./Docs/verification-build.md) | Vérification de la construction |
 | [tests-intégration.md](./Docs/tests-int%C3%A9gration.md) | Tests d'intégration |
 | [verification.md](./Docs/verification.md) | Résultats détaillés des vérifications |
+| [securite.md](./Docs/securite.md) | Gestion des secrets et protection de `main` |
+| [livraison.md](./Docs/livraison.md) | Livraison continue dans GHCR et retour arrière |
 
 ## 19. Équipe de développement
 
