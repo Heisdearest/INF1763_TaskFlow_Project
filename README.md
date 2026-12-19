@@ -154,7 +154,7 @@ Avec la version actuellement déclarée dans le fichier `pom.xml`,
 le fichier généré est :
 
 ```text
-target/taskflow-1.1.0.jar
+target/taskflow-1.2.0.jar
 ```
 
 ## 8. Configuration de l'application
@@ -219,7 +219,7 @@ Les valeurs utilisées dans les exemples de test sont fictives.
 $env:APP_ENV = "dev"
 $env:RAPPORTS_CLE = "cle-fictive-dev"
 
-java -jar target/taskflow-1.1.0.jar
+java -jar target/taskflow-1.2.0.jar
 ```
 
 ### Sous Linux ou Git Bash
@@ -228,7 +228,7 @@ java -jar target/taskflow-1.1.0.jar
 export APP_ENV=dev
 export RAPPORTS_CLE=cle-fictive-dev
 
-java -jar target/taskflow-1.1.0.jar
+java -jar target/taskflow-1.2.0.jar
 ```
 
 ### Menu principal
@@ -507,13 +507,19 @@ Construire le JAR avec Maven :
 ```
 
 Le nom du JAR doit correspondre à celui attendu par le
-Dockerfile.
-
-Tant que Maven utilise la version 1.1.0, il est possible
-de préciser explicitement le fichier à utiliser :
+Dockerfile. Par défaut, le Dockerfile attend
+`target/taskflow-1.2.0.jar`, ce qui correspond à la version
+déclarée dans `pom.xml` :
 
 ```powershell
-docker compose build --build-arg JAR_FILE=target/taskflow-1.1.0.jar
+docker compose build
+```
+
+Si la version Maven change, il faut préciser le fichier
+à utiliser :
+
+```powershell
+docker compose build --build-arg JAR_FILE=target/taskflow-<version>.jar
 ```
 
 ### 16.3. Exécution
@@ -543,7 +549,9 @@ ghcr.io/heisdearest/taskflow
 ```
 
 Chaque image reçoit les étiquettes `sha-<commit>` (traçable),
-la version Maven et `latest`.
+la version Maven et `latest`. Pour utiliser une version précise
+plutôt que la dernière publiée, il suffit d'indiquer son étiquette,
+par exemple `ghcr.io/heisdearest/taskflow:1.2.0`.
 
 ```bash
 docker pull ghcr.io/heisdearest/taskflow:latest
