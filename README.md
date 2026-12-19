@@ -90,6 +90,7 @@ INF1763_TaskFlow_Project/
 │   ├── donnees/
 │   ├── rejouer.ps1
 │   ├── rejouer.sh
+│   ├── retour-arriere.ps1
 │   └── verifier-compatibilite.ps1
 ├── Dockerfile
 ├── compose.yaml
@@ -560,7 +561,12 @@ docker run -it --rm -e APP_ENV=prod -e RAPPORTS_CLE="$RAPPORTS_CLE" \
 ```
 
 Le mécanisme de publication et le retour arrière sont décrits
-dans [livraison.md](./Docs/livraison.md).
+dans [livraison.md](./Docs/livraison.md). Le retour arrière entre
+deux images publiées se vérifie avec le script suivant (Docker requis) :
+
+```powershell
+.\verification\retour-arriere.ps1
+```
 
 ## 17. Organisation du développement
 
