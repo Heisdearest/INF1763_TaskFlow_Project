@@ -5,6 +5,8 @@ import org.junit.jupiter.api.io.TempDir;
 
 import taskflow.modele.Priorite;
 import taskflow.modele.Statut;
+import taskflow.modele.Tache;
+import taskflow.rapports.ServiceRapports;
 import taskflow.service.GestionTachesImpl;
 
 import java.io.*;
@@ -29,6 +31,13 @@ class MenuConsoleTest {
     }
 
     private String executerMenu(String saisies) {
+        return executerMenu(saisies, null);
+    }
+
+    private String executerMenu(
+        String saisies,
+        ServiceRapports serviceRapports
+    ) {
 
         InputStream entreeOriginale = System.in;
         PrintStream sortieOriginale = System.out;
@@ -48,7 +57,8 @@ class MenuConsoleTest {
             new MenuConsole(
                 gestion,
                 fichierSauvegarde(),
-                dossierTemporaire.resolve("exports")
+                dossierTemporaire.resolve("exports"),
+                serviceRapports
             ).executer();
 
             return sortie.toString(StandardCharsets.UTF_8);
@@ -365,5 +375,123 @@ class MenuConsoleTest {
         String resultat = executerMenu("");
 
         assertTrue(resultat.contains("Entrée interrompue."));
+    }
+
+    // TF-18 — Résumé des tâches (option 10)
+
+    private static final String CLE_RAPPORTS = "cle-fictive-test";
+
+    private final ServiceRapports serviceRapports =
+        new ServiceRapports(
+            "test",
+            "https://test.rapports.example.invalid",
+            CLE_RAPPORTS
+        );
+
+    @Test
+    void afficherOptionResumeDansMenu() {
+
+        String resultat = executerMenu("0\nN\n");
+
+        assertTrue(resultat.contains(
+            "10 - Envoyer un résumé des tâches"
+        ));
+    }
+
+    @Test
+    void envoyerResumeNormal() {
+
+        gestion.ajouterTache("Rapport", Priorite.NORMALE, null);
+        gestion.ajouterTache("Projet", Priorite.ELEVEE, null);
+        gestion.ajouterTache("Examen", Priorite.BASSE, null);
+        gestion.terminerTache(3);
+
+        String resultat = executerMenu("10\n0\nN\n", serviceRapports);
+
+        assertTrue(resultat.contains("RÉSUMÉ DES TÂCHES"));
+        assertTrue(resultat.contains("Tâches à faire   : 2"));
+        assertTrue(resultat.contains("Tâches terminées : 1"));
+        assertTrue(resultat.contains("Tâches en retard : 0"));
+        assertTrue(resultat.contains("Nombre total     : 3"));
+        assertTrue(resultat.contains(
+            "Envoi (simulé) vers : https://test.rapports.example.invalid"
+        ));
+        assertTrue(resultat.contains("Environnement : test"));
+        assertTrue(resultat.contains(
+            "Résumé envoyé (simulation, aucun appel réseau)."
+        ));
+    }
+
+    @Test
+    void envoyerResumeListeVide() {
+
+        String resultat = executerMenu("10\n0\nN\n", serviceRapports);
+
+        assertTrue(resultat.contains("Aucune tâche enregistrée."));
+        assertTrue(resultat.contains("Tâches à faire   : 0"));
+        assertTrue(resultat.contains("Tâches terminées : 0"));
+        assertTrue(resultat.contains("Tâches en retard : 0"));
+        assertTrue(resultat.contains("Nombre total     : 0"));
+        assertTrue(resultat.contains("\"total\": 0"));
+    }
+
+    @Test
+    void envoyerResumeAvecTachesEnRetard() {
+
+        gestion.remplacerToutes(java.util.List.of(
+            new Tache(1, "Ancienne", Priorite.NORMALE,
+                LocalDate.of(2000, 1, 1), Statut.A_FAIRE),
+            new Tache(2, "Ancienne terminée", Priorite.NORMALE,
+                LocalDate.of(2000, 1, 1), Statut.TERMINEE),
+            new Tache(3, "Future", Priorite.NORMALE,
+                LocalDate.of(2999, 12, 31), Statut.A_FAIRE)
+        ));
+
+        String resultat = executerMenu("10\n0\nN\n", serviceRapports);
+
+        assertTrue(resultat.contains("Tâches à faire   : 2"));
+        assertTrue(resultat.contains("Tâches terminées : 1"));
+        assertTrue(resultat.contains("Tâches en retard : 1"));
+    }
+
+    @Test
+    void masquerCleDansResume() {
+
+        String resultat = executerMenu("10\n0\nN\n", serviceRapports);
+
+        assertTrue(resultat.contains("Clé d'API : cle-****"));
+        assertFalse(resultat.contains(CLE_RAPPORTS));
+    }
+
+    @Test
+    void resumeNeModifiePasLesTaches() {
+
+        gestion.ajouterTache(
+            "Projet", Priorite.ELEVEE, LocalDate.of(2999, 1, 1)
+        );
+
+        executerMenu("10\n0\nN\n", serviceRapports);
+
+        Tache tache = gestion.trouverParId(1);
+
+        assertEquals(1, gestion.obtenirToutesLesTaches().size());
+        assertEquals("Projet", tache.getTitre());
+        assertEquals(Priorite.ELEVEE, tache.getPriorite());
+        assertEquals(Statut.A_FAIRE, tache.getStatut());
+        assertEquals(LocalDate.of(2999, 1, 1), tache.getEcheance());
+    }
+
+    @Test
+    void signalerServiceRapportsAbsent() {
+
+        gestion.ajouterTache("Projet", Priorite.NORMALE, null);
+
+        String resultat = executerMenu("10\n0\nN\n");
+
+        assertTrue(resultat.contains("Tâches à faire   : 1"));
+        assertTrue(resultat.contains(
+            "Service de rapports non configuré"
+        ));
+        assertFalse(resultat.contains("Envoi (simulé)"));
     }
 }

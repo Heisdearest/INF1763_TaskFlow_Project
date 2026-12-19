@@ -9,6 +9,7 @@
 7 - Sauvegarder
 8 - Modifier une échéance
 9 - Exporter vers Excel
+10 - Envoyer un résumé des tâches
 0 - Quitter
 Choix : Sauvegarde des tâches en cours...
 Les tâches ont été sauvegardées avec succès.
@@ -23,5 +24,6 @@ Les tâches ont été sauvegardées avec succès.
 7 - Sauvegarder
 8 - Modifier une échéance
 9 - Exporter vers Excel
+10 - Envoyer un résumé des tâches
 0 - Quitter
 Choix : Voulez-vous sauvegarder avant de quitter ? (O/N) : Merci d'avoir utilisé TaskFlow. Au revoir !
