@@ -29,3 +29,14 @@ logs/
  
 # Fichiers generes par Maven
 target/
+
+# Secrets et configuration locale (seul le modèle est versionné)
+.env
+.env.*
+!.env.example
+
+# Clés et certificats
+*.pem
+*.key
+*.p12
+*.jks

@@ -40,10 +40,25 @@ jobs:
         run: ./mvnw -B verify
 
       # Scénario de non-régression S01 sur le JAR construit
+      # Le secret est transmis par variable d'environnement : il n'apparaît
+      # ni dans le code, ni sur la ligne de commande, et GitHub le masque
+      # dans les journaux.
       - name: Exécuter le scénario de non-régression S01
         env:
-          RAPPORTS_CLE: cle-fictive-ci
+          RAPPORTS_CLE: ${{ secrets.RAPPORTS_CLE }}
+          PR_DEPUIS_FORK: ${{ github.event.pull_request.head.repo.fork }}
         run: |
+          if [ -z "$RAPPORTS_CLE" ]; then
+            if [ "$PR_DEPUIS_FORK" = "true" ]; then
+              # GitHub ne transmet pas les secrets aux PR issues d'un fork
+              echo "::notice::Secret indisponible pour une PR issue d'un fork : valeur fictive utilisée."
+              export RAPPORTS_CLE=cle-fictive-ci
+            else
+              echo "::error::Le secret RAPPORTS_CLE n'est pas configuré dans le dépôt."
+              exit 1
+            fi
+          fi
+
           jar="$(ls "$GITHUB_WORKSPACE"/target/taskflow-*.jar)"
           dossier="$RUNNER_TEMP/S01"
           mkdir -p "$dossier"
