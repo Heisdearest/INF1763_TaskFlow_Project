@@ -387,13 +387,13 @@ Avec la version actuellement déclarée dans pom.xml :
 $env:APP_ENV = "dev"
 $env:RAPPORTS_CLE = "cle-fictive-dev"
 
-java -jar target/taskflow-1.1.0.jar
+java -jar target/taskflow-1.2.0.jar
 ```
 
 La clé utilisée dans cet exemple est fictive.
 
-Le numéro de version du JAR devra correspondre à celui
-retenu lors de la livraison finale.
+Le numéro de version du JAR correspond à celui déclaré
+dans pom.xml (1.2.0 pour la livraison finale du mini-projet 3).
 
 ## 7. Tests automatisés et couverture
 
@@ -456,10 +456,17 @@ Le fichier .env contenant des secrets ne doit pas être versionné.
 
 ### Construction de l'image
 
-Tant que le fichier pom.xml utilise la version 1.1.0 :
+Le Dockerfile attend par défaut target/taskflow-1.2.0.jar,
+ce qui correspond à la version déclarée dans pom.xml :
 
 ```powershell
-docker compose build --build-arg JAR_FILE=target/taskflow-1.1.0.jar
+docker compose build
+```
+
+Si la version Maven change, préciser le JAR à utiliser :
+
+```powershell
+docker compose build --build-arg JAR_FILE=target/taskflow-<version>.jar
 ```
 
 ### Exécution du conteneur
