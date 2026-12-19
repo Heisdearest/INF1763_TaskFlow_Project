@@ -425,6 +425,25 @@ Start-Process .\target\site\jacoco\index.html
 Ces résultats correspondent à la campagne de vérification
 du 13 décembre 2026.
 
+### Résultats de la version 1.2.0
+
+Validation finale du 19 décembre 2026 sur develop (révision
+a9219c5), avec OpenJDK 17.0.17 et Maven 3.9.16 :
+
+| Indicateur | Résultat |
+|---|---:|
+| Tests exécutés | 216 |
+| Tests réussis | 216 |
+| Tests échoués | 0 |
+| Erreurs | 0 |
+| Tests ignorés | 0 |
+| Couverture des instructions | 84 % |
+| Couverture des branches | 91 % |
+| Construction Maven | BUILD SUCCESS |
+
+Les 25 tests supplémentaires portent sur le résumé des
+tâches (TF-18).
+
 ## 8. Construction Docker
 
 TaskFlow dispose d'un Dockerfile utilisant l'image
@@ -492,9 +511,15 @@ et les fichiers exportés après la suppression du conteneur.
 L'intégration continue doit permettre d'automatiser la
 construction et l'exécution des tests du projet.
 
-La présence et le fonctionnement du workflow GitHub Actions
-devront être confirmés après l'intégration des contributions
-concernées.
+Le workflow `.github/workflows/ci.yml` est en place : le job
+`build` exécute la construction et les tests à chaque push et
+à chaque Pull Request vers main ou develop, et le job
+`publier` publie l'image Docker dans GHCR après un push sur
+main (voir `Docs/livraison.md`).
+
+Son fonctionnement a été constaté lors de la livraison de la
+version 1.2.0 : sur main, l'exécution 50454700670 a réussi
+les jobs `build` et `publier`.
 
 ## 10. Vérifications avant la livraison finale
 
@@ -509,6 +534,13 @@ concernées.
 - Vérifier le fonctionnement de l'intégration continue.
 - Vérifier l'absence de secrets dans le dépôt Git.
 
+Ces vérifications ont été effectuées le 19 décembre 2026 sur
+la version 1.2.0. Le nom du JAR attendu par Docker est
+harmonisé avec le POM (`target/taskflow-1.2.0.jar`), et seules
+des clés fictives figurent dans les fichiers suivis par Git
+(`.env` est ignoré). Les résultats sont consignés dans
+`Docs/tests-intégration.md` (section 12).
+
 ## 11. Conclusion
 
 Le mini-projet 3 améliore la construction et la vérification
@@ -519,5 +551,7 @@ conteneurisation.
 Les résultats obtenus lors de MP3-11 confirment le bon
 fonctionnement de la construction Maven et des tests exécutés.
 
-La validation collective finale sera effectuée après
-l'intégration de toutes les contributions.
+La validation finale de la version 1.2.0, effectuée le
+19 décembre 2026 après l'intégration de toutes les
+contributions, confirme ces résultats : 216 tests réussis,
+couverture de 84 % des instructions et de 91 % des branches.
