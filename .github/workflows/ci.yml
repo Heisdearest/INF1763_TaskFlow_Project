@@ -93,3 +93,92 @@ jobs:
           name: rapport-jacoco
           path: target/site/jacoco/
           if-no-files-found: error
+
+  # Livraison continue : publication de l'image Docker dans GHCR
+  publier:
+    name: publier
+    # La publication n'a lieu que si le job build a réussi
+    needs: build
+    # Uniquement pour un push sur main (jamais pour une PR)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    # Droits du jeton limités à ce job : lecture du code,
+    # écriture dans GitHub Packages
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      # Dockerfile et .dockerignore
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+
+      # Le JAR testé par le job build est réutilisé : il n'est pas reconstruit
+      - name: Télécharger le JAR validé
+        uses: actions/download-artifact@v8
+        with:
+          name: taskflow-jar
+          path: target
+
+      # Chemin et version du JAR (ex. target/taskflow-1.2.0.jar -> 1.2.0)
+      - name: Identifier le JAR
+        id: jar
+        run: |
+          jar="$(ls target/taskflow-*.jar)"
+          version="${jar#target/taskflow-}"
+          version="${version%.jar}"
+          echo "chemin=$jar" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      # Connexion à GHCR avec le jeton temporaire du pipeline :
+      # aucun secret personnel n'est utilisé
+      - name: Se connecter à GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Nom de l'image et étiquettes :
+      # sha-<commit> (traçable), version Maven et latest
+      - name: Préparer le nom et les étiquettes de l'image
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/taskflow
+          tags: |
+            type=sha
+            type=raw,value=${{ steps.jar.outputs.version }}
+            type=raw,value=latest
+
+      - name: Configurer Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      # Construction de l'image à partir du JAR téléchargé, puis publication
+      - name: Construire et publier l'image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          build-args: |
+            JAR_FILE=${{ steps.jar.outputs.chemin }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          push: true
+
+      # Récapitulatif visible dans l'onglet Actions
+      - name: Résumer la publication
+        env:
+          ETIQUETTES: ${{ steps.meta.outputs.tags }}
+        run: |
+          {
+            echo "## Image publiée dans GHCR"
+            echo
+            echo "Commit : \`${GITHUB_SHA}\`"
+            echo
+            echo "Étiquettes :"
+            echo
+            for etiquette in $ETIQUETTES; do
+              echo "- \`$etiquette\`"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"

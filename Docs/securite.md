@@ -71,6 +71,10 @@ Règles d'utilisation sécurisée :
 - Pour une PR issue d'un fork, GitHub ne transmet pas les secrets :
   le pipeline utilise alors une valeur fictive (`cle-fictive-ci`).
   Pour une PR interne, l'absence du secret fait échouer le pipeline.
+- La publication de l'image dans GHCR (job `publier`, MP3-09) utilise le
+  jeton temporaire `GITHUB_TOKEN`. Le droit `packages: write` n'est
+  accordé qu'à ce job, qui ne s'exécute que pour un push sur `main`.
+  Aucun jeton personnel n'est enregistré (voir [livraison.md](livraison.md)).
 
 ### 2.5 Vérification de l'absence de secrets versionnés
 
