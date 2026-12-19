@@ -909,3 +909,82 @@ Résumé envoyé (simulation, aucun appel réseau).
 
 - **Responsable** : Membre 5.
 - **Date de vérification** : 18 décembre 2026.
+
+---
+
+## MP3-13 — Livraison et retour arrière
+
+### Objectif
+Vérifier qu'il est possible de revenir à une version précédente de
+TaskFlow publiée dans GHCR, sans perdre de données et sans recompiler.
+
+### Environnement
+- Windows 11, PowerShell 5.1.
+- Docker Desktop 4.103.0 (moteur Docker 29.10.2, WSL 2).
+- Paquet public `ghcr.io/heisdearest/taskflow` (téléchargement sans connexion).
+- Volume de données dédié à l'essai : `taskflow-data-m5-retour`.
+- Clé `RAPPORTS_CLE` fictive.
+
+| Étiquette | Rôle | Commit de `main` | Empreinte de l'image |
+| --- | --- | --- | --- |
+| `1.2.0-SNAPSHOT` | Version précédente | `6027131` (PR #115) | `sha256:7c4eaae120a9…` |
+| `1.2.0` (= `latest`) | Version récente | `3877e9f` (PR #119) | `sha256:088fcf292e70…` |
+
+### Procédure
+Script : `verification/retour-arriere.ps1`. Il n'utilise que les images
+publiées : aucun `mvnw`, aucun `docker build`. Les trois exécutions
+partagent le même volume.
+
+| Étape | Image | Actions dans le menu | Résultat attendu |
+| --- | --- | --- | --- |
+| 4 | `1.2.0-SNAPSHOT` | Ajouter 2 tâches (1), afficher (2), sauvegarder (7), quitter (0, O) | « Sauvegarde réussie. » |
+| 5 | `1.2.0` | Afficher (2), terminer la tâche 1 (3), ajouter une tâche (1), résumé (10), sauvegarder (7), quitter (0, O) | Les 2 tâches de la version précédente sont retrouvées |
+| 6 | `1.2.0-SNAPSHOT` | Afficher (2), résumé (10), quitter (0, N) | Les 3 tâches sont retrouvées, dont 1 terminée |
+
+### Résultats
+Exécution du 19 décembre 2026 : **13 vérifications réussies sur 13**.
+
+- Moteur Docker disponible ; paquet GHCR public.
+- Les deux images sont téléchargées depuis GHCR. Leurs étiquettes OCI
+  indiquent les versions `1.2.0-SNAPSHOT` (commit `6027131`) et `1.2.0`
+  (commit `3877e9f`).
+- Étape 4 : deux tâches créées et sauvegardées par `1.2.0-SNAPSHOT`.
+- Étape 5 : `1.2.0` relit les deux tâches, termine la tâche 1, ajoute
+  la tâche 3 et sauvegarde.
+- Étape 6 : après le retour à `1.2.0-SNAPSHOT`, les trois tâches sont
+  présentes, avec la tâche 1 au statut `TERMINEE`. Le résumé indique
+  2 tâches à faire, 1 terminée, 0 en retard, 3 au total.
+- La clé est affichée masquée (`cle-****`).
+
+Sortie de l'étape 6 (extrait) :
+
+```text
+Identifiant : 1
+Titre       : Preparer la remise MP3
+Statut      : TERMINEE
+Identifiant : 2
+Titre       : Verifier le retour arriere
+Statut      : A_FAIRE
+Identifiant : 3
+Titre       : Tache creee en 1.2.0
+Statut      : A_FAIRE
+Nombre total de tâches : 3
+```
+
+### Remarque
+Les deux images contiennent le même code applicatif : entre
+`1.2.0-SNAPSHOT` et `1.2.0`, seuls le numéro de version et la
+documentation ont changé (MP3-15). La vérification démontre donc le
+mécanisme de retour arrière (changer d'étiquette d'image en gardant le
+volume), et non l'annulation d'une fonctionnalité. Le format de
+sauvegarde TF1 est identique dans les deux versions.
+
+### Reproduire la vérification
+```powershell
+.\verification\retour-arriere.ps1              # avec une pause par étape (captures)
+.\verification\retour-arriere.ps1 -SansPause   # exécution continue
+docker volume rm taskflow-data-m5-retour        # nettoyage du volume d'essai
+```
+
+- **Responsable** : Membre 5.
+- **Date de vérification** : 19 décembre 2026.

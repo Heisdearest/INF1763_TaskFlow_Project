@@ -206,6 +206,24 @@ docker run -it --rm \
 Le volume de données est conservé : seule l'application change.
 La liste des images disponibles est visible sur la page du paquet.
 
+Exemple : revenir de `1.2.0` à la version précédente `1.2.0-SNAPSHOT`
+en gardant les mêmes données :
+
+```bash
+docker run -it --rm \
+  -e APP_ENV=prod \
+  -e RAPPORTS_CLE="$RAPPORTS_CLE" \
+  -v taskflow-data:/app/data \
+  ghcr.io/heisdearest/taskflow:1.2.0-SNAPSHOT
+```
+
+Ce retour arrière a été vérifié (MP3-13) avec le script
+`verification/retour-arriere.ps1` : les deux images sont téléchargées
+depuis GHCR, des tâches créées avec `1.2.0-SNAPSHOT` sont relues et
+modifiées par `1.2.0`, puis toutes retrouvées après le retour à
+`1.2.0-SNAPSHOT`, sans recompilation. Les résultats sont consignés
+dans [verification.md](./verification.md).
+
 Pour corriger durablement `latest`, on annule le commit fautif sur
 `main` (`git revert`) par une Pull Request : le pipeline republie
 alors une image corrigée.
