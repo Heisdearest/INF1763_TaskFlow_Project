@@ -3,6 +3,8 @@ package taskflow.console;
 import taskflow.export.ExcelExporter;
 import taskflow.modele.Priorite;
 import taskflow.modele.Tache;
+import taskflow.rapports.ResumeTaches;
+import taskflow.rapports.ServiceRapports;
 import taskflow.service.GestionTaches;
 import taskflow.stockage.SauvegardeTaches;
  
@@ -36,8 +38,9 @@ public class MenuConsole {
     private final GestionTaches gestion;
     private final Path fichier;
     private final Path dossierExports;
+    private final ServiceRapports serviceRapports;
     private final Scanner scanner = new Scanner(System.in);
- 
+
     public MenuConsole(GestionTaches gestion, Path fichier) {
         this(gestion, fichier, Path.of("."));
     }
@@ -47,9 +50,23 @@ public class MenuConsole {
         Path fichier,
         Path dossierExports
     ) {
+        this(gestion, fichier, dossierExports, null);
+    }
+
+    /**
+     * @param serviceRapports service utilisé par l'option 10;
+     *                        null si aucun service n'est configuré
+     */
+    public MenuConsole(
+        GestionTaches gestion,
+        Path fichier,
+        Path dossierExports,
+        ServiceRapports serviceRapports
+    ) {
         this.gestion = gestion;
         this.fichier = fichier;
         this.dossierExports = dossierExports;
+        this.serviceRapports = serviceRapports;
     }
  
     private boolean afficherMessageSiListeVide(List<Tache> liste) {
@@ -147,6 +164,7 @@ public class MenuConsole {
         System.out.println("7 - Sauvegarder");
         System.out.println("8 - Modifier une échéance");
         System.out.println("9 - Exporter vers Excel");
+        System.out.println("10 - Envoyer un résumé des tâches");
         System.out.println("0 - Quitter");
     }
  
@@ -408,8 +426,61 @@ public class MenuConsole {
         }
     }
  
+    private void envoyerResume() {
+
+        ResumeTaches resume = ResumeTaches.calculer(
+            gestion.obtenirToutesLesTaches(),
+            LocalDate.now()
+        );
+
+        System.out.println(
+            "\n========== RÉSUMÉ DES TÂCHES =========="
+        );
+
+        if (resume.estVide()) {
+            System.out.println("Aucune tâche enregistrée.");
+        }
+
+        System.out.println(
+            "Tâches à faire   : " + resume.getNombreAFaire()
+        );
+        System.out.println(
+            "Tâches terminées : " + resume.getNombreTerminees()
+        );
+        System.out.println(
+            "Tâches en retard : " + resume.getNombreEnRetard()
+        );
+        System.out.println(
+            "Nombre total     : " + resume.getNombreTotal()
+        );
+        System.out.println(SEPARATEUR_TACHES);
+
+        if (serviceRapports == null) {
+            LOGGER.warn(
+                "Envoi du résumé impossible : service de rapports absent."
+            );
+
+            System.out.println(
+                "Service de rapports non configuré : "
+                + "le résumé n'a pas été envoyé."
+            );
+
+            return;
+        }
+
+        for (String ligne : serviceRapports.simulerEnvoi(resume)) {
+            System.out.println(ligne);
+        }
+
+        LOGGER.info(
+            "Résumé envoyé (simulation) vers {} : {} tâche(s).",
+            serviceRapports.getUrl(),
+            resume.getNombreTotal()
+        );
+    }
+
     private void modifierEcheance() {
- 
+
         int identifiant = id();
         LocalDate nouvelleDate = date(false);
  
@@ -495,6 +566,7 @@ public class MenuConsole {
                     case "7" -> sauvegarderTaches();
                     case "8" -> modifierEcheance();
                     case "9" -> exporterExcel();
+                    case "10" -> envoyerResume();
                     case "0" -> {
                         if (quitter()) {
                             return;

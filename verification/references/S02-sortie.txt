@@ -9,6 +9,7 @@
 7 - Sauvegarder
 8 - Modifier une échéance
 9 - Exporter vers Excel
+10 - Envoyer un résumé des tâches
 0 - Quitter
 Choix : Aucune tâche enregistrée.
 Utilisez l'option 1 pour ajouter votre première tâche.
@@ -23,6 +24,7 @@ Utilisez l'option 1 pour ajouter votre première tâche.
 7 - Sauvegarder
 8 - Modifier une échéance
 9 - Exporter vers Excel
+10 - Envoyer un résumé des tâches
 0 - Quitter
 Choix : Titre : Priorité (Basse/Normale/Élevée) [Normale] : Erreur : Priorité invalide.
 
@@ -36,6 +38,7 @@ Choix : Titre : Priorité (Basse/Normale/Élevée) [Normale] : Erreur : Priorit�
 7 - Sauvegarder
 8 - Modifier une échéance
 9 - Exporter vers Excel
+10 - Envoyer un résumé des tâches
 0 - Quitter
 Choix : Choix inconnu.
 
@@ -49,6 +52,7 @@ Choix : Choix inconnu.
 7 - Sauvegarder
 8 - Modifier une échéance
 9 - Exporter vers Excel
+10 - Envoyer un résumé des tâches
 0 - Quitter
 Choix : Aucune tâche enregistrée.
 Utilisez l'option 1 pour ajouter votre première tâche.
@@ -63,5 +67,6 @@ Utilisez l'option 1 pour ajouter votre première tâche.
 7 - Sauvegarder
 8 - Modifier une échéance
 9 - Exporter vers Excel
+10 - Envoyer un résumé des tâches
 0 - Quitter
 Choix : Voulez-vous sauvegarder avant de quitter ? (O/N) : Fin de saisie : Entrée interrompue.

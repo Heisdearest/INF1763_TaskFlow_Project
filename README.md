@@ -244,6 +244,7 @@ java -jar target/taskflow-1.1.0.jar
 | 7 | Sauvegarder les tâches |
 | 8 | Modifier une échéance |
 | 9 | Exporter vers Excel |
+| 10 | Envoyer un résumé des tâches |
 | 0 | Quitter |
 
 Les priorités disponibles sont Basse, Normale et Élevée.
@@ -293,6 +294,26 @@ Le répertoire d'exportation est configurable avec la variable
 
 Les erreurs d'exportation sont signalées sans interrompre
 le fonctionnement du menu.
+
+### 10.3. Résumé des tâches
+
+L'option 10 calcule un résumé de l'avancement :
+
+- le nombre de tâches à faire ;
+- le nombre de tâches terminées ;
+- le nombre de tâches en retard (à faire, avec une échéance
+  antérieure à la date du jour) ;
+- le nombre total de tâches.
+
+Le résumé est ensuite envoyé au service de rapports de
+l'environnement courant (`RAPPORTS_URL`). L'envoi est simulé :
+aucun appel réseau n'est effectué. L'application affiche
+l'adresse du service, le contenu JSON qui serait transmis et
+la clé `RAPPORTS_CLE` masquée (quatre premiers caractères
+suivis de `****`, par exemple `cle-****`).
+
+Le calcul ne modifie aucune tâche. Une liste vide produit un
+résumé dont tous les compteurs valent 0.
 
 ## 11. Journalisation
 

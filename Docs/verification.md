@@ -806,3 +806,106 @@ existantes dans les scénarios exécutés. Le responsable a confirmé la clôtur
 
 - **Responsable** : Membre 2.
 - **Date de vérification** : 13 décembre 2026.
+
+---
+
+## TF-18 — Résumé des tâches (option 10)
+
+### Objectif
+Permettre à l'utilisateur de produire un résumé de ses tâches
+et de l'envoyer au service de rapports, sans appel réseau réel.
+
+### Travail réalisé
+- Création de `ResumeTaches` : calcul des tâches à faire,
+  terminées, en retard et du total, sans modifier les tâches.
+- Création de `ServiceRapports` : envoi simulé vers l'adresse
+  `RAPPORTS_URL` de l'environnement et masquage de la clé
+  `RAPPORTS_CLE` (quatre premiers caractères suivis de `****`).
+- Ajout de l'option « 10 - Envoyer un résumé des tâches » au menu.
+- Transmission de la configuration (environnement, adresse, clé)
+  au menu depuis `Main`.
+- Mise à jour des dix sorties de référence (`verification/references`)
+  pour la nouvelle ligne du menu.
+
+### Règles vérifiées
+- Une tâche est en retard si elle est à faire et que son échéance
+  est antérieure à la date du jour.
+- Une tâche dont l'échéance est aujourd'hui n'est pas en retard.
+- Une tâche terminée ou sans échéance n'est jamais en retard.
+- La clé n'apparaît jamais en clair, ni à l'écran ni dans les journaux.
+
+### Scénarios de vérification
+
+#### V-TF18-01 — Résumé normal
+- Étapes : ajouter trois tâches, en terminer une, choisir l'option 10.
+- Résultat attendu : 2 à faire, 1 terminée, 0 en retard, total 3;
+  l'adresse du service de rapports est affichée.
+- Résultat obtenu : conforme.
+- Statut : Réussi (`MenuConsoleTest.envoyerResumeNormal`).
+
+#### V-TF18-02 — Liste vide
+- Étapes : démarrer sans tâche, choisir l'option 10.
+- Résultat attendu : message « Aucune tâche enregistrée. » et
+  tous les compteurs à 0, sans erreur.
+- Résultat obtenu : conforme.
+- Statut : Réussi (`MenuConsoleTest.envoyerResumeListeVide`,
+  `ResumeTachesTest.calculerResumeListeVide`).
+
+#### V-TF18-03 — Tâches en retard
+- Étapes : charger une tâche à faire échue, une tâche terminée échue
+  et une tâche future, choisir l'option 10.
+- Résultat attendu : 1 tâche en retard.
+- Résultat obtenu : conforme.
+- Statut : Réussi (`MenuConsoleTest.envoyerResumeAvecTachesEnRetard`,
+  `ResumeTachesTest.compterTachesEnRetard`).
+
+#### V-TF18-04 — Masquage de la clé
+- Étapes : configurer la clé fictive `cle-fictive-test`, choisir l'option 10.
+- Résultat attendu : affichage de `Clé d'API : cle-****`; la clé
+  complète n'apparaît nulle part.
+- Résultat obtenu : conforme.
+- Statut : Réussi (`MenuConsoleTest.masquerCleDansResume`,
+  `ServiceRapportsTest.masquerCle`).
+
+#### V-TF18-05 — Tâches non modifiées
+- Étapes : ajouter une tâche, choisir l'option 10, consulter la tâche.
+- Résultat attendu : titre, priorité, statut et échéance inchangés.
+- Résultat obtenu : conforme.
+- Statut : Réussi (`MenuConsoleTest.resumeNeModifiePasLesTaches`).
+
+### Exécution manuelle sur le JAR
+
+```powershell
+./mvnw.cmd -B verify
+$env:APP_ENV = "dev"
+$env:RAPPORTS_CLE = "cle-fictive-dev"
+java -jar target/taskflow-1.2.0-SNAPSHOT.jar
+```
+
+Sortie obtenue (trois tâches, dont une terminée et une échue) :
+
+```text
+========== RÉSUMÉ DES TÂCHES ==========
+Tâches à faire   : 2
+Tâches terminées : 1
+Tâches en retard : 1
+Nombre total     : 3
+--------------------------------------
+Environnement : dev
+Envoi (simulé) vers : https://dev.rapports.example.invalid
+Clé d'API : cle-****
+{
+    "aFaire": 2,
+    "terminees": 1,
+    "enRetard": 1,
+    "total": 3
+}
+Résumé envoyé (simulation, aucun appel réseau).
+```
+
+### Résultats
+- Tests JUnit : 216 tests exécutés, 0 échec (`./mvnw -B verify`).
+- Non-régression : 10 scénarios sur 10 réussis (`verification/rejouer.ps1`).
+
+- **Responsable** : Membre 5.
+- **Date de vérification** : 18 décembre 2026.

@@ -2,6 +2,7 @@ package taskflow;
 
 import taskflow.configuration.Configuration;
 import taskflow.console.MenuConsole;
+import taskflow.rapports.ServiceRapports;
 import taskflow.service.GestionTachesImpl;
 import taskflow.stockage.ChargementTaches;
 
@@ -103,7 +104,8 @@ public class Main {
             new MenuConsole(
                 gestionnaireTaches,
                 cheminFichierSauvegarde,
-                configuration.getDossierExports()
+                configuration.getDossierExports(),
+                ServiceRapports.depuis(configuration)
             ).executer();
 
         } finally {

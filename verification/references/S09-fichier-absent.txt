@@ -9,6 +9,7 @@
 7 - Sauvegarder
 8 - Modifier une échéance
 9 - Exporter vers Excel
+10 - Envoyer un résumé des tâches
 0 - Quitter
 Choix : Aucune tâche enregistrée.
 Utilisez l'option 1 pour ajouter votre première tâche.
@@ -23,5 +24,6 @@ Utilisez l'option 1 pour ajouter votre première tâche.
 7 - Sauvegarder
 8 - Modifier une échéance
 9 - Exporter vers Excel
+10 - Envoyer un résumé des tâches
 0 - Quitter
 Choix : Voulez-vous sauvegarder avant de quitter ? (O/N) : Merci d'avoir utilisé TaskFlow. Au revoir !
