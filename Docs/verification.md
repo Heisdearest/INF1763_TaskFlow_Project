@@ -986,5 +986,5 @@ sauvegarde TF1 est identique dans les deux versions.
 docker volume rm taskflow-data-m5-retour        # nettoyage du volume d'essai
 ```
 
-- **Responsable** : Membre 5.
+- **Responsable** : Membre 1.
 - **Date de vérification** : 19 décembre 2026.
