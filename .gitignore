@@ -5,6 +5,9 @@ out/
 # Données locales
 data/
 
+# Classeurs Excel exportés (TF-16, Docker et Compose)
+exports/
+
 # Dossiers de tests manuels
 tests-manuels/
 tests-liste-vide/
