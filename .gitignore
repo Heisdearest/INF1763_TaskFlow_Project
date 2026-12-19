@@ -23,3 +23,20 @@ target/
 
 # Journaux de l'application
 logs/
+# Journaux de l'application
+logs/
+*.log
+ 
+# Fichiers generes par Maven
+target/
+
+# Secrets et configuration locale (seul le modèle est versionné)
+.env
+.env.*
+!.env.example
+
+# Clés et certificats
+*.pem
+*.key
+*.p12
+*.jks

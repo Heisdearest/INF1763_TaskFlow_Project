@@ -1,0 +1,184 @@
+# Intégration continue de TaskFlow
+name: CI
+
+# Déclencheurs du pipeline
+on:
+  push:
+    branches:
+      - main
+      - develop
+  pull_request:
+    branches:
+      - main
+      - develop
+  workflow_dispatch:
+
+# Droits minimaux du jeton GitHub
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build
+    runs-on: ubuntu-latest
+
+    steps:
+      # Récupération du code source
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+
+      # Java 17 et cache Maven
+      - name: Configurer Java 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      # Compilation, tests JUnit, JAR et rapport JaCoCo
+      - name: Compiler et tester avec Maven Wrapper
+        run: ./mvnw -B verify
+
+      # Scénario de non-régression S01 sur le JAR construit
+      # Le secret est transmis par variable d'environnement : il n'apparaît
+      # ni dans le code, ni sur la ligne de commande, et GitHub le masque
+      # dans les journaux.
+      - name: Exécuter le scénario de non-régression S01
+        env:
+          RAPPORTS_CLE: ${{ secrets.RAPPORTS_CLE }}
+          PR_DEPUIS_FORK: ${{ github.event.pull_request.head.repo.fork }}
+        run: |
+          if [ -z "$RAPPORTS_CLE" ]; then
+            if [ "$PR_DEPUIS_FORK" = "true" ]; then
+              # GitHub ne transmet pas les secrets aux PR issues d'un fork
+              echo "::notice::Secret indisponible pour une PR issue d'un fork : valeur fictive utilisée."
+              export RAPPORTS_CLE=cle-fictive-ci
+            else
+              echo "::error::Le secret RAPPORTS_CLE n'est pas configuré dans le dépôt."
+              exit 1
+            fi
+          fi
+
+          jar="$(ls "$GITHUB_WORKSPACE"/target/taskflow-*.jar)"
+          dossier="$RUNNER_TEMP/S01"
+          mkdir -p "$dossier"
+          cd "$dossier"
+
+          java -Dfile.encoding=UTF-8 \
+            -Dsun.stdout.encoding=UTF-8 \
+            -Dsun.stderr.encoding=UTF-8 \
+            -jar "$jar" \
+            < "$GITHUB_WORKSPACE/verification/scenarios/S01-ajouter-tache.txt" \
+            > sortie.txt 2>&1
+
+      # Comparaison de la sortie obtenue avec la référence
+      - name: Comparer les résultats avec diff
+        run: |
+          diff -u --strip-trailing-cr \
+            "$GITHUB_WORKSPACE/verification/references/S01-sortie.txt" \
+            "$RUNNER_TEMP/S01/sortie.txt"
+
+      # Publication du JAR exécutable
+      - name: Publier le JAR
+        uses: actions/upload-artifact@v7
+        with:
+          name: taskflow-jar
+          path: target/taskflow-*.jar
+          if-no-files-found: error
+
+      # Publication du rapport de couverture JaCoCo
+      - name: Publier le rapport JaCoCo
+        uses: actions/upload-artifact@v7
+        with:
+          name: rapport-jacoco
+          path: target/site/jacoco/
+          if-no-files-found: error
+
+  # Livraison continue : publication de l'image Docker dans GHCR
+  publier:
+    name: publier
+    # La publication n'a lieu que si le job build a réussi
+    needs: build
+    # Uniquement pour un push sur main (jamais pour une PR)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    # Droits du jeton limités à ce job : lecture du code,
+    # écriture dans GitHub Packages
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      # Dockerfile et .dockerignore
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+
+      # Le JAR testé par le job build est réutilisé : il n'est pas reconstruit
+      - name: Télécharger le JAR validé
+        uses: actions/download-artifact@v8
+        with:
+          name: taskflow-jar
+          path: target
+
+      # Chemin et version du JAR (ex. target/taskflow-1.2.0.jar -> 1.2.0)
+      - name: Identifier le JAR
+        id: jar
+        run: |
+          jar="$(ls target/taskflow-*.jar)"
+          version="${jar#target/taskflow-}"
+          version="${version%.jar}"
+          echo "chemin=$jar" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      # Connexion à GHCR avec le jeton temporaire du pipeline :
+      # aucun secret personnel n'est utilisé
+      - name: Se connecter à GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Nom de l'image et étiquettes :
+      # sha-<commit> (traçable), version Maven et latest
+      - name: Préparer le nom et les étiquettes de l'image
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/taskflow
+          tags: |
+            type=sha
+            type=raw,value=${{ steps.jar.outputs.version }}
+            type=raw,value=latest
+
+      - name: Configurer Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      # Construction de l'image à partir du JAR téléchargé, puis publication
+      - name: Construire et publier l'image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          build-args: |
+            JAR_FILE=${{ steps.jar.outputs.chemin }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          push: true
+
+      # Récapitulatif visible dans l'onglet Actions
+      - name: Résumer la publication
+        env:
+          ETIQUETTES: ${{ steps.meta.outputs.tags }}
+        run: |
+          {
+            echo "## Image publiée dans GHCR"
+            echo
+            echo "Commit : \`${GITHUB_SHA}\`"
+            echo
+            echo "Étiquettes :"
+            echo
+            for etiquette in $ETIQUETTES; do
+              echo "- \`$etiquette\`"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"

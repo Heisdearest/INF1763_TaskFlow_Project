@@ -8,6 +8,8 @@
 6 - Retirer une échéance
 7 - Sauvegarder
 8 - Modifier une échéance
+9 - Exporter vers Excel
+10 - Envoyer un résumé des tâches
 0 - Quitter
 Choix : Choix inconnu.
 
@@ -20,6 +22,8 @@ Choix : Choix inconnu.
 6 - Retirer une échéance
 7 - Sauvegarder
 8 - Modifier une échéance
+9 - Exporter vers Excel
+10 - Envoyer un résumé des tâches
 0 - Quitter
 Choix : Identifiant : Erreur : L'identifiant doit être un entier positif.
 
@@ -32,6 +36,8 @@ Choix : Identifiant : Erreur : L'identifiant doit être un entier positif.
 6 - Retirer une échéance
 7 - Sauvegarder
 8 - Modifier une échéance
+9 - Exporter vers Excel
+10 - Envoyer un résumé des tâches
 0 - Quitter
 Choix : Identifiant : Erreur : Identifiant inconnu : 999
 
@@ -44,5 +50,7 @@ Choix : Identifiant : Erreur : Identifiant inconnu : 999
 6 - Retirer une échéance
 7 - Sauvegarder
 8 - Modifier une échéance
+9 - Exporter vers Excel
+10 - Envoyer un résumé des tâches
 0 - Quitter
 Choix : Voulez-vous sauvegarder avant de quitter ? (O/N) : Merci d'avoir utilisé TaskFlow. Au revoir !

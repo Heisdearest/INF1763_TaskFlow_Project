@@ -1,12 +1,21 @@
-# INF1763 — Mini-projet 1 : TaskFlow
+# INF1763 — TaskFlow
 
 ## 1. Présentation du projet
 
-TaskFlow est une application de gestion des tâches développée en Java dans le cadre du cours INF1763.
+TaskFlow est une application de gestion des tâches développée en Java
+dans le cadre du cours INF1763 — Techniques et outils professionnels
+de développement logiciel.
 
-Le projet a été réalisé par une équipe de cinq membres selon une démarche de développement collaboratif reposant sur des itérations, un backlog de récits utilisateurs et l'utilisation de Git et GitHub.
+Le projet est réalisé par une équipe de cinq membres selon une
+démarche de développement collaboratif reposant sur des itérations,
+un backlog de récits utilisateurs et l'utilisation de Git et GitHub.
 
-L'application fonctionne en mode console et permet à l'utilisateur de créer, consulter et gérer ses tâches, ainsi que de sauvegarder et de recharger ses données.
+L'application fonctionne en mode console et permet de gérer,
+sauvegarder, recharger et exporter les tâches au format Excel.
+
+Les trois mini-projets permettent progressivement d'améliorer
+les fonctionnalités, la qualité du code, la reproductibilité de
+la construction, les tests automatisés et le déploiement.
 
 ## 2. Fonctionnalités
 
@@ -14,7 +23,7 @@ TaskFlow propose les fonctionnalités suivantes :
 
 - Ajouter une tâche.
 - Afficher les tâches enregistrées.
-- Afficher un message lorsque la liste est vide.
+- Consulter une liste vide.
 - Marquer une tâche comme terminée.
 - Modifier la priorité d'une tâche.
 - Ajouter une date d'échéance.
@@ -22,43 +31,88 @@ TaskFlow propose les fonctionnalités suivantes :
 - Supprimer une date d'échéance.
 - Sauvegarder les tâches dans un fichier.
 - Recharger automatiquement les tâches au démarrage.
-- Démarrer lorsqu'aucun fichier de sauvegarde n'existe.
+- Démarrer en l'absence d'un fichier de sauvegarde.
 - Détecter les fichiers de sauvegarde invalides.
 - Gérer les erreurs de sauvegarde.
-- Garantir l'unicité des identifiants après chargement.
-- Quitter correctement l'application.
+- Garantir l'unicité des identifiants.
+- Exporter les tâches au format Excel (.xlsx).
+- Gérer les erreurs d'exportation.
+- Quitter proprement l'application.
+- Configurer l'application selon différents environnements.
+- Journaliser les événements de l'application.
 
-Ces fonctionnalités correspondent aux récits utilisateurs TF-01 à TF-15.
+## 3. Technologies et outils utilisés
 
-## 3. Technologies utilisées
-
-- **Langage :** Java 17 ou version ultérieure
-- **Environnement de développement :** Visual Studio Code
-- **Gestion de versions :** Git
-- **Plateforme collaborative :** GitHub
-- **Suivi du travail :** GitHub Projects
-- **Interface utilisateur :** Console
+| Technologie | Version ou description |
+|---|---|
+| Java | 17 ou supérieure |
+| Visual Studio Code | Environnement de développement |
+| Git | Gestion des versions |
+| GitHub | Développement collaboratif |
+| GitHub Projects | Gestion du backlog |
+| Maven Wrapper | Maven 3.9.16 |
+| Maven Surefire | 3.5.2 |
+| JUnit | 5.11.4 |
+| JaCoCo | 0.8.12 |
+| Apache POI | 5.2.5 |
+| SLF4J | 2.0.17 |
+| Logback | 1.5.18 |
+| Docker | Conteneurisation |
+| Docker Compose | Configuration des conteneurs |
 
 ## 4. Organisation du projet
 
-Le code source est organisé en plusieurs composantes :
-
-- [`src/taskflow/Main.java`](./src/taskflow/Main.java) : point d'entrée de l'application.
-- [`src/taskflow/modele/`](./src/taskflow/modele/) : représentation des tâches, des priorités et des statuts.
-- [`src/taskflow/service/`](./src/taskflow/service/) : logique de gestion des tâches.
-- [`src/taskflow/stockage/`](./src/taskflow/stockage/) : sauvegarde et chargement des données.
-- [`src/taskflow/console/`](./src/taskflow/console/) : interface utilisateur en mode console.
-- [`Docs/`](./Docs/) : documentation du projet.
+```text
+INF1763_TaskFlow_Project/
+├── .mvn/
+├── data/
+├── Docs/
+├── src/
+│   ├── main/
+│   │   ├── java/taskflow/
+│   │   │   ├── configuration/
+│   │   │   ├── console/
+│   │   │   ├── export/
+│   │   │   ├── modele/
+│   │   │   ├── service/
+│   │   │   ├── stockage/
+│   │   │   └── Main.java
+│   │   └── resources/
+│   │       ├── application.properties
+│   │       ├── application-dev.properties
+│   │       ├── application-test.properties
+│   │       ├── application-prod.properties
+│   │       └── logback.xml
+│   └── test/java/taskflow/
+├── verification/
+│   ├── scenarios/
+│   ├── references/
+│   ├── donnees/
+│   ├── rejouer.ps1
+│   ├── rejouer.sh
+│   └── verifier-compatibilite.ps1
+├── Dockerfile
+├── compose.yaml
+├── mvnw
+├── mvnw.cmd
+├── pom.xml
+└── README.md
+```
 
 ## 5. Prérequis
 
 Pour compiler et exécuter TaskFlow, il faut disposer :
 
-- D'un JDK 17 ou d'une version ultérieure.
-- D'un terminal PowerShell sous Windows pour utiliser les commandes ci-dessous.
-- De Git pour récupérer le dépôt.
+- D'un JDK Java 17 ou supérieur.
+- De Git.
+- D'un terminal PowerShell, Bash ou Git Bash.
+- D'une connexion Internet lors de la première construction.
 
-Visual Studio Code est recommandé, mais il n'est pas obligatoire pour compiler et exécuter l'application.
+Docker et Docker Compose sont nécessaires uniquement pour
+l'exécution de l'application dans un conteneur.
+
+Maven Wrapper est intégré au projet. Une installation locale
+de Maven n'est donc pas nécessaire.
 
 ## 6. Installation
 
@@ -74,152 +128,498 @@ Accéder au dossier du projet :
 Set-Location INF1763_TaskFlow_Project
 ```
 
-## 7. Compilation
+## 7. Construction du projet
 
-Les fichiers `.class` du dossier `out` sont suivis par Git dans ce dépôt. Pour éviter de les modifier pendant la compilation, placer les nouvelles classes dans un répertoire temporaire :
-
-```powershell
-$classes = Join-Path $env:TEMP ("taskflow-classes-" + [guid]::NewGuid().ToString("N"))
-New-Item -ItemType Directory -Path $classes | Out-Null
-$sources = Get-ChildItem -Path .\src -Recurse -Filter *.java | ForEach-Object FullName
-javac -encoding UTF-8 -d $classes $sources
-if ($LASTEXITCODE -ne 0) { throw "La compilation a échoué." }
-```
-
-## 8. Exécution
-
-Depuis la racine du projet, démarrer l'application avec :
+### Sous Windows
 
 ```powershell
-java -cp $classes taskflow.Main
+.\mvnw.cmd clean package
 ```
 
-Le menu principal de TaskFlow apparaît dans la console. L'utilisateur peut ensuite choisir une option pour effectuer les opérations proposées.
-
-## 9. Sauvegarde des données
-
-L'application lit et écrit les tâches dans `data\taches.tf1`, chemin relatif au répertoire courant depuis lequel elle est démarrée. Depuis la racine du projet, cela correspond à `.\data\taches.tf1`.
-
-Le fichier utilise le format de sauvegarde `TF1`, encodé en UTF-8. Chaque ligne de tâche contient l'identifiant, le titre encodé en Base64 UTF-8, la priorité, l'échéance éventuellement vide et le statut.
-
-Si le fichier n'existe pas, l'application démarre avec une liste vide. Si le fichier est illisible ou mal formé, le démarrage est interrompu afin de protéger les données. Une sauvegarde manuelle ou acceptée à la fermeture remplace le fichier de données; faites-en une copie avant les essais si vous souhaitez préserver son contenu.
-
-Pour exécuter TaskFlow sans utiliser le fichier de données du dépôt, lancez-le depuis un répertoire temporaire :
-
-```powershell
-$testDir = Join-Path $env:TEMP ("taskflow-run-" + [guid]::NewGuid().ToString("N"))
-New-Item -ItemType Directory -Path $testDir | Out-Null
-Push-Location $testDir
-try {
-    java -cp $classes taskflow.Main
-}
-finally {
-    Pop-Location
-}
-```
-
-## 10. Organisation du développement
-
-Le projet a été organisé en deux itérations :
-
-**Itération 1 — Du 14 au 17 octobre 2026**
-
-Développement des fonctionnalités principales de gestion des tâches et des mécanismes de sauvegarde et de chargement.
-
-**Itération 2 — Du 18 au 21 octobre 2026**
-
-Finalisation des fonctionnalités, gestion des cas particuliers et préparation de la validation finale.
-
-Le backlog comprend 15 récits utilisateurs répartis entre les cinq membres de l'équipe.
-
-Le développement collaboratif a utilisé des branches de fonctionnalités, des commits et des Pull Requests. La branche `develop` a servi à l'intégration des fonctionnalités, tandis que `main` est destinée à contenir la version finale validée.
-
-## 11. Tests et validation
-
-Une campagne finale de tests fonctionnels et d'intégration a été réalisée pour vérifier les récits utilisateurs TF-01 à TF-15.
-
-**Résultats :**
-
-- Nombre total de tests : 15.
-- Tests réussis : 15.
-- Tests échoués : 0.
-- Taux de réussite : 100 %.
-- Corrections nécessaires après les tests : 0.
-
-Les résultats détaillés sont disponibles dans [`Docs/tests-intégration.md`](./Docs/tests-intégration.md) et [`Docs/verification.md`](./Docs/verification.md).
-
-## 12. Documentation
-
-Les documents du projet sont regroupés dans le dossier [`Docs/`](./Docs/) :
-
-- [`Organisation.md`](./Docs/Organisation.md) : organisation de l'équipe et backlog.
-- [`Règles de collaboration.md`](./Docs/Règles%20de%20collaboration.md) : règles de collaboration et Definition of Done.
-- [`Architecture.md`](./Docs/Architecture.md) : architecture technique.
-- [`iteration-1.md`](./Docs/iteration-1.md) : bilan de la première itération.
-- [`iteration-2.md`](./Docs/iteration-2.md) : bilan de la deuxième itération.
-- [`tests-intégration.md`](./Docs/tests-int%C3%A9gration.md) : rapport des tests.
-- [`verification.md`](./Docs/verification.md) : résultats détaillés des vérifications.
-
-## 13. Équipe de développement
-
-Le projet a été réalisé par une équipe de cinq membres. Les responsabilités de chaque membre et les récits utilisateurs qui lui ont été attribués sont présentés dans [`Docs/Organisation.md`](./Docs/Organisation.md).
-
-## 14. Conclusion
-
-Le mini-projet TaskFlow a permis de mettre en pratique les principes du développement collaboratif, de la gestion des versions et de l'organisation agile du travail.
-
-Les fonctionnalités développées ont été validées par une campagne de 15 tests fonctionnels et d'intégration, tous réussis.
-
-L'application constitue une solution simple de gestion des tâches en mode console et illustre l'utilisation de Java, Git et GitHub dans le cadre d'un projet réalisé en équipe.
-
-## Construction du projet avec Maven
-
-Le projet TaskFlow utilise Apache Maven pour automatiser la compilation et la construction de l'application.
-
-### Prérequis
-
-- JDK Java 16 ou supérieur.
-- Git.
-- Une connexion Internet lors de la première compilation.
-
-L'installation locale de Maven n'est pas nécessaire grâce au Maven Wrapper intégré au projet.
-
-### Maven Wrapper
-
-Le Maven Wrapper garantit l'utilisation de la même version de Maven (3.9.16) par tous les membres de l'équipe.
-
-Les fichiers suivants sont intégrés au dépôt :
-
-- `mvnw` : script pour Linux, macOS et Git Bash.
-- `mvnw.cmd` : script pour Windows.
-- `.mvn/wrapper/maven-wrapper.properties` : configuration du Wrapper.
-
-### Commandes de compilation
-
-Sous Git Bash, Linux ou macOS :
-
-```bash
-./mvnw clean compile
-```
-
-Sous Windows (CMD) :
-
-```cmd
-mvnw.cmd clean compile
-```
-
-### Construction du fichier JAR
+### Sous Linux ou Git Bash
 
 ```bash
 ./mvnw clean package
 ```
 
-Le fichier JAR généré est disponible dans le dossier `target/`.
+Une construction réussie se termine par le message :
 
-### Vérification de la version de Maven
-
-```bash
-./mvnw -version
+```text
+BUILD SUCCESS
 ```
 
-Une construction réussie se termine par le message `BUILD SUCCESS`.
+Le JAR exécutable est généré dans le dossier `target/`.
+
+Avec la version actuellement déclarée dans le fichier `pom.xml`,
+le fichier généré est :
+
+```text
+target/taskflow-1.1.0.jar
+```
+
+## 8. Configuration de l'application
+
+TaskFlow utilise une configuration externalisée permettant
+d'adapter son fonctionnement à différents environnements.
+
+### 8.1. Environnements disponibles
+
+| Environnement | Utilisation |
+|---|---|
+| dev | Développement |
+| test | Exécution des tests |
+| prod | Production |
+
+L'environnement par défaut est `dev`.
+
+### 8.2. Fichiers de configuration
+
+Les fichiers de configuration sont situés dans
+`src/main/resources/`.
+
+- application.properties
+- application-dev.properties
+- application-test.properties
+- application-prod.properties
+
+### 8.3. Variables d'environnement
+
+| Variable | Description |
+|---|---|
+| APP_ENV | Environnement d'exécution |
+| TASKFLOW_DONNEES | Chemin du fichier de sauvegarde |
+| TASKFLOW_EXPORTS | Répertoire des exportations Excel |
+| RAPPORTS_URL | Adresse du service de rapports |
+| RAPPORTS_CLE | Clé obligatoire du service de rapports |
+
+### 8.4. Ordre de priorité
+
+Les paramètres sont résolus selon l'ordre suivant :
+
+1. Propriétés système Java (-D).
+2. Variables d'environnement.
+3. Fichier de configuration de l'environnement.
+4. Fichier de configuration commun.
+
+### 8.5. Protection des secrets
+
+Les clés et autres informations sensibles ne doivent pas être
+enregistrées dans le code source ni dans le dépôt Git.
+
+La variable `RAPPORTS_CLE` doit être renseignée avant le
+démarrage de l'application.
+
+Les valeurs utilisées dans les exemples de test sont fictives.
+
+## 9. Exécution de l'application
+
+### Sous Windows PowerShell
+
+```powershell
+$env:APP_ENV = "dev"
+$env:RAPPORTS_CLE = "cle-fictive-dev"
+
+java -jar target/taskflow-1.1.0.jar
+```
+
+### Sous Linux ou Git Bash
+
+```bash
+export APP_ENV=dev
+export RAPPORTS_CLE=cle-fictive-dev
+
+java -jar target/taskflow-1.1.0.jar
+```
+
+### Menu principal
+
+| Option | Fonctionnalité |
+|---|---|
+| 1 | Ajouter une tâche |
+| 2 | Afficher les tâches |
+| 3 | Terminer une tâche |
+| 4 | Modifier la priorité |
+| 5 | Ajouter une échéance |
+| 6 | Supprimer une échéance |
+| 7 | Sauvegarder les tâches |
+| 8 | Modifier une échéance |
+| 9 | Exporter vers Excel |
+| 10 | Envoyer un résumé des tâches |
+| 0 | Quitter |
+
+Les priorités disponibles sont Basse, Normale et Élevée.
+
+Les dates d'échéance utilisent le format AAAA-MM-JJ.
+
+Lors de la fermeture, l'utilisateur peut choisir de sauvegarder
+les tâches ou de quitter sans sauvegarder.
+
+## 10. Sauvegarde et exportation des données
+
+### 10.1. Sauvegarde
+
+Par défaut, les tâches sont sauvegardées dans :
+
+```text
+data/taches.tf1
+```
+
+Le fichier utilise le format TF1 et l'encodage UTF-8.
+
+Chaque tâche contient :
+
+- Un identifiant unique.
+- Un titre encodé en Base64 UTF-8.
+- Une priorité.
+- Une échéance facultative.
+- Un statut.
+
+Les identifiants dupliqués sont refusés lors de la sauvegarde.
+
+Si le fichier est absent, l'application démarre avec une liste
+vide. Si le fichier est invalide, le démarrage est interrompu
+afin de protéger les données existantes.
+
+Le chemin de sauvegarde peut être personnalisé avec la variable
+`TASKFLOW_DONNEES`.
+
+### 10.2. Exportation Excel
+
+L'option 9 permet d'exporter les tâches dans un fichier Excel.
+
+Le nom proposé par défaut est `taches.xlsx`.
+
+Le répertoire d'exportation est configurable avec la variable
+`TASKFLOW_EXPORTS`. Sa valeur par défaut est `exports`.
+
+Les erreurs d'exportation sont signalées sans interrompre
+le fonctionnement du menu.
+
+### 10.3. Résumé des tâches
+
+L'option 10 calcule un résumé de l'avancement :
+
+- le nombre de tâches à faire ;
+- le nombre de tâches terminées ;
+- le nombre de tâches en retard (à faire, avec une échéance
+  antérieure à la date du jour) ;
+- le nombre total de tâches.
+
+Le résumé est ensuite envoyé au service de rapports de
+l'environnement courant (`RAPPORTS_URL`). L'envoi est simulé :
+aucun appel réseau n'est effectué. L'application affiche
+l'adresse du service, le contenu JSON qui serait transmis et
+la clé `RAPPORTS_CLE` masquée (quatre premiers caractères
+suivis de `****`, par exemple `cle-****`).
+
+Le calcul ne modifie aucune tâche. Une liste vide produit un
+résumé dont tous les compteurs valent 0.
+
+## 11. Journalisation
+
+TaskFlow utilise SLF4J et Logback pour enregistrer les
+événements de l'application.
+
+Les principaux niveaux utilisés sont :
+
+- INFO : opérations normales.
+- WARN : avertissements et saisies invalides.
+- ERROR : erreurs de fonctionnement.
+
+Les journaux facilitent le diagnostic des anomalies et le
+suivi du comportement de l'application.
+
+La configuration de la journalisation est définie dans
+`src/main/resources/logback.xml`.
+
+## 12. Tests automatisés
+
+Les tests automatisés sont réalisés avec JUnit 5.
+
+Ils permettent de vérifier les comportements normaux,
+les cas particuliers et les situations d'erreur.
+
+### 12.1. Exécution des tests
+
+Sous Windows :
+
+```powershell
+.\mvnw.cmd test
+```
+
+Sous Linux ou Git Bash :
+
+```bash
+./mvnw test
+```
+
+### 12.2. Construction et vérification complète
+
+```powershell
+.\mvnw.cmd clean verify
+```
+
+### 12.3. Résultats de MP3-11
+
+Les résultats enregistrés le 13 décembre 2026 sont les suivants :
+
+| Indicateur | Résultat |
+|---|---:|
+| Tests exécutés | 191 |
+| Tests réussis | 191 |
+| Tests échoués | 0 |
+| Erreurs | 0 |
+| Tests ignorés | 0 |
+| Taux de réussite | 100 % |
+
+La construction Maven s'est terminée avec le message
+`BUILD SUCCESS`.
+
+Ces résultats correspondent à la campagne de vérification
+de MP3-11 et devront être actualisés après l'intégration
+finale des contributions de l'équipe.
+
+## 13. Couverture du code
+
+JaCoCo permet de mesurer la couverture du code par les
+tests automatisés.
+
+Pour générer le rapport :
+
+```powershell
+.\mvnw.cmd clean verify
+```
+
+Pour ouvrir le rapport sous Windows :
+
+```powershell
+Start-Process .\target\site\jacoco\index.html
+```
+
+Le rapport est disponible dans :
+
+```text
+target/site/jacoco/index.html
+```
+
+### Résultats de MP3-11
+
+| Indicateur | Avant | Après |
+|---|---:|---:|
+| Couverture des instructions | 55 % | 82 % |
+| Couverture des branches | 64 % | 91 % |
+
+L'amélioration concerne principalement le menu console,
+la classe Main et la configuration de l'application.
+
+## 14. Tests de non-régression
+
+Les scénarios de non-régression permettent de vérifier
+la conservation du comportement observable de TaskFlow.
+
+La version de référence est TaskFlow v1.0.0.
+
+### Sous Windows PowerShell
+
+```powershell
+.\verification\rejouer.ps1
+```
+
+### Sous Linux ou Git Bash
+
+```bash
+bash verification/rejouer.sh
+```
+
+### Scénarios vérifiés
+
+| Scénario | Fonctionnalité |
+|---|---|
+| S01 | Ajouter une tâche |
+| S02 | Afficher les tâches |
+| S03 | Terminer une tâche |
+| S04 | Modifier la priorité |
+| S05 | Gérer une échéance |
+| S06 | Supprimer une échéance |
+| S07 | Sauvegarder les tâches |
+| S08 | Recharger les tâches |
+| S09 | Gérer un fichier absent |
+| S10 | Gérer une saisie invalide |
+
+Lors de MP3-11, les dix scénarios PowerShell ont été
+exécutés avec succès.
+
+Les résultats détaillés et les éventuelles réserves de
+validation sont disponibles dans `Docs/verification.md`.
+
+## 15. Compatibilité des anciennes sauvegardes
+
+TaskFlow conserve la compatibilité avec les anciennes
+sauvegardes au format TF1 testées.
+
+Le script suivant permet de vérifier cette compatibilité :
+
+```powershell
+.\verification\verifier-compatibilite.ps1
+```
+
+Les vérifications portent notamment sur :
+
+- Le chargement des anciennes tâches.
+- La conservation des identifiants.
+- L'ajout de nouvelles tâches.
+- La sauvegarde et le rechargement.
+- L'intégrité des données de référence.
+
+Le test de compatibilité réalisé dans le cadre de MP3-11
+a été validé.
+
+## 16. Conteneurisation avec Docker
+
+Le projet contient un Dockerfile et un fichier compose.yaml
+permettant de préparer l'exécution de TaskFlow dans un
+conteneur Docker.
+
+L'image utilise Java 17 et les polices nécessaires
+à l'exportation Excel avec Apache POI.
+
+### 16.1. Configuration
+
+Créer un fichier `.env` local contenant les paramètres
+nécessaires à l'exécution.
+
+Exemple pour le développement :
+
+```text
+APP_ENV=dev
+RAPPORTS_CLE=cle-fictive-dev
+```
+
+Le fichier `.env` contenant des secrets ne doit pas être
+versionné.
+
+### 16.2. Construction
+
+Construire le JAR avec Maven :
+
+```powershell
+.\mvnw.cmd clean package
+```
+
+Le nom du JAR doit correspondre à celui attendu par le
+Dockerfile.
+
+Tant que Maven utilise la version 1.1.0, il est possible
+de préciser explicitement le fichier à utiliser :
+
+```powershell
+docker compose build --build-arg JAR_FILE=target/taskflow-1.1.0.jar
+```
+
+### 16.3. Exécution
+
+```powershell
+docker compose run --rm taskflow
+```
+
+### 16.4. Persistance des données
+
+Docker Compose utilise :
+
+- Un volume nommé `taskflow-data` pour les sauvegardes.
+- Le dossier local `exports` pour les exportations Excel.
+
+La validation finale de la conteneurisation doit être
+confirmée après l'intégration des contributions de l'équipe.
+
+### 16.5. Image publiée dans GHCR
+
+À chaque push sur `main`, après la réussite du job `build`,
+le job `publier` du pipeline construit l'image à partir du JAR
+testé et la publie dans GitHub Container Registry :
+
+```text
+ghcr.io/heisdearest/taskflow
+```
+
+Chaque image reçoit les étiquettes `sha-<commit>` (traçable),
+la version Maven et `latest`.
+
+```bash
+docker pull ghcr.io/heisdearest/taskflow:latest
+docker run -it --rm -e APP_ENV=prod -e RAPPORTS_CLE="$RAPPORTS_CLE" \
+  -v taskflow-data:/app/data ghcr.io/heisdearest/taskflow:latest
+```
+
+Le mécanisme de publication et le retour arrière sont décrits
+dans [livraison.md](./Docs/livraison.md).
+
+## 17. Organisation du développement
+
+Le développement de TaskFlow repose sur une démarche
+collaborative et itérative.
+
+Les principaux outils utilisés sont :
+
+- Le backlog des récits utilisateurs.
+- Les issues GitHub.
+- GitHub Projects.
+- Les branches de fonctionnalités.
+- Les commits.
+- Les Pull Requests.
+- Les revues de code.
+- La Definition of Done.
+
+La branche `develop` est utilisée pour l'intégration des
+contributions.
+
+La branche `main` est destinée à recevoir les versions
+finales validées.
+
+## 18. Documentation
+
+Les documents techniques sont regroupés dans le dossier
+[Docs](./Docs/).
+
+| Document | Description |
+|---|---|
+| [Organisation.md](./Docs/Organisation.md) | Organisation de l'équipe |
+| [Architecture.md](./Docs/Architecture.md) | Architecture technique |
+| [Règles de collaboration.md](./Docs/Règles%20de%20collaboration.md) | Règles de collaboration et DoD |
+| [iteration-1.md](./Docs/iteration-1.md) | Bilan de la première itération |
+| [iteration-2.md](./Docs/iteration-2.md) | Bilan de la deuxième itération |
+| [refactoring.md](./Docs/refactoring.md) | Travaux de refactoring |
+| [build.md](./Docs/build.md) | Construction du projet |
+| [verification-build.md](./Docs/verification-build.md) | Vérification de la construction |
+| [tests-intégration.md](./Docs/tests-int%C3%A9gration.md) | Tests d'intégration |
+| [verification.md](./Docs/verification.md) | Résultats détaillés des vérifications |
+| [securite.md](./Docs/securite.md) | Gestion des secrets et protection de `main` |
+| [livraison.md](./Docs/livraison.md) | Livraison continue dans GHCR et retour arrière |
+
+## 19. Équipe de développement
+
+Le projet est réalisé par une équipe de cinq membres :
+
+- Dedji Nonteponjesu Ayedjo Dearest.
+- Nkeng Mandes Louis.
+- Tazo Penawo Ducret Wilfrid.
+- Ngondy Loïc Vianney.
+- Mopi Foning Miguel Landry.
+
+Les responsabilités sont définies dans le backlog et les
+documents d'organisation du projet.
+
+## 20. Conclusion
+
+TaskFlow permet de mettre en pratique les techniques et
+outils professionnels de développement logiciel.
+
+Les différents mini-projets ont permis d'améliorer
+progressivement l'application, notamment grâce à la
+construction Maven, au refactoring, à la journalisation,
+aux tests automatisés, à la configuration externalisée
+et à la conteneurisation.
+
+Les tests automatisés et les scénarios de non-régression
+contribuent à maintenir la qualité du code et à vérifier
+la stabilité des fonctionnalités existantes.
