@@ -377,8 +377,26 @@ La construction Maven s'est terminée avec le message
 `BUILD SUCCESS`.
 
 Ces résultats correspondent à la campagne de vérification
-de MP3-11 et devront être actualisés après l'intégration
-finale des contributions de l'équipe.
+de MP3-11. Ils sont conservés comme historique ; les
+résultats de la version finale figurent à la section 12.4.
+
+### 12.4. Résultats de la version 1.2.0
+
+Les résultats enregistrés le 19 décembre 2026 sur develop
+(révision a9219c5, version 1.2.0) sont les suivants :
+
+| Indicateur | Résultat |
+|---|---:|
+| Tests exécutés | 216 |
+| Tests réussis | 216 |
+| Tests échoués | 0 |
+| Erreurs | 0 |
+| Tests ignorés | 0 |
+| Taux de réussite | 100 % |
+
+Les 25 tests ajoutés depuis MP3-11 portent sur le résumé
+des tâches (TF-18). La construction Maven s'est terminée
+avec le message `BUILD SUCCESS`.
 
 ## 13. Couverture du code
 
@@ -412,6 +430,17 @@ target/site/jacoco/index.html
 
 L'amélioration concerne principalement le menu console,
 la classe Main et la configuration de l'application.
+
+### Résultats de la version 1.2.0
+
+| Indicateur | MP3-11 | Version 1.2.0 |
+|---|---:|---:|
+| Couverture des instructions | 82 % | 84 % |
+| Couverture des branches | 91 % | 91 % |
+
+Mesure du 19 décembre 2026 (révision a9219c5) : 17 classes,
+2 103 instructions couvertes sur 2 489 et 206 branches
+couvertes sur 224.
 
 ## 14. Tests de non-régression
 
@@ -450,6 +479,10 @@ bash verification/rejouer.sh
 Lors de MP3-11, les dix scénarios PowerShell ont été
 exécutés avec succès.
 
+Le 19 décembre 2026, sur la version 1.2.0, les dix scénarios
+ont été réussis sous PowerShell comme sous Git Bash
+(10/10 dans les deux cas).
+
 Les résultats détaillés et les éventuelles réserves de
 validation sont disponibles dans `Docs/verification.md`.
 
@@ -473,7 +506,8 @@ Les vérifications portent notamment sur :
 - L'intégrité des données de référence.
 
 Le test de compatibilité réalisé dans le cadre de MP3-11
-a été validé.
+a été validé. Il a été rejoué le 19 décembre 2026 sur la
+version 1.2.0 : 18 contrôles réussis, compatibilité validée.
 
 ## 16. Conteneurisation avec Docker
 

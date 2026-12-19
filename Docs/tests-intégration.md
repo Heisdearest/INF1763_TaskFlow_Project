@@ -235,8 +235,8 @@ bash verification/rejouer.sh
 ```
 
 La clôture de MP3-11 a été confirmée par le responsable.
-Le résultat détaillé de l'exécution Bash reste à confirmer
-lors de la validation collective finale.
+Lors de la validation finale du 19 décembre 2026 (section 12),
+l'exécution Bash a réussi les 10 scénarios sur 10.
 
 ## 9. Compatibilité des anciennes sauvegardes
 
@@ -259,6 +259,9 @@ Commande utilisée :
 
 Résultat : compatibilité validée par le responsable.
 
+Le script a été rejoué le 19 décembre 2026 sur la version
+1.2.0 : 18 contrôles réussis, compatibilité validée.
+
 ## 10. Difficultés rencontrées et solutions
 
 | Difficulté | Solution |
@@ -278,12 +281,14 @@ Résultat : compatibilité validée par le responsable.
 | Tests JUnit MP3-11 | 191/191 | Validé |
 | Couverture des instructions | 82 % | Mesurée |
 | Couverture des branches | 91 % | Mesurée |
-| Non-régression PowerShell | 10/10 | Validé |
-| Non-régression Bash | Résultat détaillé non disponible | À confirmer |
-| Compatibilité TF1 | Validée par le responsable | Validé |
+| Non-régression PowerShell | 10/10 (MP3-11 et 19/12/2026) | Validé |
+| Non-régression Bash | 10/10 (19/12/2026) | Validé |
+| Compatibilité TF1 | Validée par le responsable ; 18/18 le 19/12/2026 | Validé |
 | Construction Maven | BUILD SUCCESS | Validé |
-| Construction Docker | Validation collective requise | À confirmer |
-| Intégration continue | Validation collective requise | À confirmer |
+| Tests JUnit version 1.2.0 | 216/216 | Validé |
+| Couverture version 1.2.0 | 84 % des instructions, 91 % des branches | Mesurée |
+| Construction Docker | Images 1.2.0-SNAPSHOT et 1.2.0 publiées dans GHCR ; retour arrière 13/13 | Validé |
+| Intégration continue | Jobs build et publier réussis sur main (exécution 50454700670) | Validé |
 
 Les résultats des différentes campagnes ne sont pas
 additionnés, car certains tests peuvent couvrir les mêmes
@@ -291,18 +296,27 @@ fonctionnalités.
 
 ## 12. Validation finale
 
-Après l'intégration de toutes les contributions dans develop,
-l'équipe devra :
+La validation finale a été réalisée le 19 décembre 2026,
+après l'intégration de toutes les contributions dans develop.
+Le code applicatif de la révision testée est identique à
+celui du tag v1.2.0 (3877e9f) : seuls des scripts de
+vérification et de la documentation ont été ajoutés depuis.
 
-1. Identifier la révision Git testée.
-2. Exécuter Maven clean verify.
-3. Vérifier les résultats JUnit.
-4. Consulter le rapport JaCoCo.
-5. Exécuter les scénarios PowerShell et Bash.
-6. Vérifier la compatibilité des anciennes sauvegardes.
-7. Vérifier le fonctionnement du conteneur Docker.
-8. Vérifier le fonctionnement de l'intégration continue.
-9. Actualiser les résultats dans la documentation.
+| Étape | Résultat |
+|---|---|
+| 1. Identifier la révision Git testée | a9219c5 sur develop (version 1.2.0) ; OpenJDK 17.0.17, Maven 3.9.16 |
+| 2. Exécuter Maven clean verify | BUILD SUCCESS |
+| 3. Vérifier les résultats JUnit | 216 tests réussis sur 216 ; 0 échec, 0 erreur, 0 ignoré |
+| 4. Consulter le rapport JaCoCo | 84 % des instructions, 91 % des branches (17 classes) |
+| 5. Exécuter les scénarios PowerShell et Bash | 10/10 sous PowerShell, 10/10 sous Git Bash |
+| 6. Vérifier la compatibilité des anciennes sauvegardes | 18 contrôles réussis, compatibilité validée |
+| 7. Vérifier le fonctionnement du conteneur Docker | Images 1.2.0-SNAPSHOT et 1.2.0 téléchargées depuis GHCR et exécutées ; retour arrière vérifié, 13 contrôles sur 13 (verification.md, MP3-13) |
+| 8. Vérifier le fonctionnement de l'intégration continue | Exécution 50454700670 sur main : jobs build et publier réussis |
+| 9. Actualiser les résultats dans la documentation | README.md, Docs/build.md et le présent document |
+
+Les scripts de vérification ont été exécutés dans des
+répertoires isolés : aucune donnée principale de
+l'application n'a été modifiée.
 
 ## 13. Conclusion
 
@@ -319,9 +333,12 @@ avec succès.
 Ces résultats contribuent à démontrer la stabilité des
 fonctionnalités vérifiées.
 
-La validation définitive du mini-projet 3 reste conditionnée
-à l'intégration et à la vérification de l'ensemble des
-contributions de l'équipe.
+La validation finale du 19 décembre 2026 (section 12)
+confirme ces résultats sur la version 1.2.0, qui intègre
+l'ensemble des contributions de l'équipe : 216 tests
+réussis, couverture de 84 % des instructions et de 91 %
+des branches, et dix scénarios réussis sous PowerShell
+comme sous Bash.
 
 Les résultats détaillés sont disponibles dans
 [verification.md](./verification.md).
