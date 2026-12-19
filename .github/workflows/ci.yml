@@ -1,0 +1,80 @@
+# Intégration continue de TaskFlow
+name: CI
+
+# Déclencheurs du pipeline
+on:
+  push:
+    branches:
+      - main
+      - develop
+  pull_request:
+    branches:
+      - main
+      - develop
+  workflow_dispatch:
+
+# Droits minimaux du jeton GitHub
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build
+    runs-on: ubuntu-latest
+
+    steps:
+      # Récupération du code source
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+
+      # Java 17 et cache Maven
+      - name: Configurer Java 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      # Compilation, tests JUnit, JAR et rapport JaCoCo
+      - name: Compiler et tester avec Maven Wrapper
+        run: ./mvnw -B verify
+
+      # Scénario de non-régression S01 sur le JAR construit
+      - name: Exécuter le scénario de non-régression S01
+        env:
+          RAPPORTS_CLE: cle-fictive-ci
+        run: |
+          jar="$(ls "$GITHUB_WORKSPACE"/target/taskflow-*.jar)"
+          dossier="$RUNNER_TEMP/S01"
+          mkdir -p "$dossier"
+          cd "$dossier"
+
+          java -Dfile.encoding=UTF-8 \
+            -Dsun.stdout.encoding=UTF-8 \
+            -Dsun.stderr.encoding=UTF-8 \
+            -jar "$jar" \
+            < "$GITHUB_WORKSPACE/verification/scenarios/S01-ajouter-tache.txt" \
+            > sortie.txt 2>&1
+
+      # Comparaison de la sortie obtenue avec la référence
+      - name: Comparer les résultats avec diff
+        run: |
+          diff -u --strip-trailing-cr \
+            "$GITHUB_WORKSPACE/verification/references/S01-sortie.txt" \
+            "$RUNNER_TEMP/S01/sortie.txt"
+
+      # Publication du JAR exécutable
+      - name: Publier le JAR
+        uses: actions/upload-artifact@v7
+        with:
+          name: taskflow-jar
+          path: target/taskflow-*.jar
+          if-no-files-found: error
+
+      # Publication du rapport de couverture JaCoCo
+      - name: Publier le rapport JaCoCo
+        uses: actions/upload-artifact@v7
+        with:
+          name: rapport-jacoco
+          path: target/site/jacoco/
+          if-no-files-found: error
